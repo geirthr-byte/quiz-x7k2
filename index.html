@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Quiz</title>
+<script src="config.js"></script>
+<style>
+:root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{color:#fff;font-size:28px;margin:8px 0 18px;text-align:center}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 30px #0004}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.av{border:2px solid #e5e7eb;background:#fff;border-radius:14px;padding:10px 4px;font-size:30px;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.av small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.av.sel{border-color:var(--acc);background:#fff7e6}
+.av.taken{opacity:.35;pointer-events:none}
+input,textarea{width:100%;font-size:17px;padding:14px;border:2px solid #e5e7eb;border-radius:12px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+button.main{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:14px;background:var(--acc);color:#14213d;font-size:18px;font-weight:700;cursor:pointer}
+button.main:disabled{opacity:.4}
+.opt{display:block;width:100%;text-align:left;min-height:52px;margin:8px 0;padding:12px 16px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;font-size:17px;cursor:pointer;color:var(--ink)}
+.opt.sel{border-color:var(--acc);background:#fff7e6;font-weight:600}
+.prog{height:6px;background:#ffffff33;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meta{color:#ffffffb0;font-size:14px;text-align:center;margin-bottom:8px}
+.q{font-size:21px;font-weight:700;margin:0 0 10px}
+.err{color:#dc2626;font-size:14px;margin-top:8px;min-height:1em}
+.center{text-align:center}
+.big{font-size:64px}
+.nav{display:flex;gap:10px}.nav button{flex:1}
+button.sec{background:#e5e7eb}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Quiz</h1>
+  <div id="app"></div>
+</main>
+<script>
+{
+const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS, AV = window.QUIZ_AVATARS;
+const app = document.getElementById('app');
+document.getElementById('title').textContent = C.TITLE;
+document.title = C.TITLE;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st = { name: '', avatar: '', i: 0, answers: {} };
+try { const s = JSON.parse(localStorage.getItem('quiz_'+C.QUIZ_ID)); if (s) st = s; } catch(e){}
+const save = () => { try { localStorage.setItem('quiz_'+C.QUIZ_ID, JSON.stringify(st)); } catch(e){} };
+
+function start(){
+  if (st.done) return done();
+  app.innerHTML = `<div class="card">
+    <p style="margin-top:0"><b>Velg din figur</b> og skriv eventuelt et eget navn.</p>
+    <div class="grid">${AV.map(([e,n],k)=>`<button class="av ${st.avatar===e?'sel':''}" data-k="${k}">${e}<small>${esc(n)}</small></button>`).join('')}</div>
+    <input id="nm" placeholder="Navn eller alias" maxlength="30" value="${esc(st.name)}">
+    <div class="err" id="er"></div>
+    <button class="main" id="go">Start quiz</button></div>`;
+  app.querySelectorAll('.av').forEach(b => b.onclick = () => {
+    const [e,n] = AV[b.dataset.k];
+    const nm = document.getElementById('nm');
+    if (!nm.value || AV.some(a => a[1] === nm.value)) nm.value = n;
+    st.avatar = e; app.querySelectorAll('.av').forEach(x => x.classList.toggle('sel', x===b));
+  });
+  document.getElementById('go').onclick = () => {
+    st.name = document.getElementById('nm').value.trim();
+    if (!st.avatar || !st.name) { document.getElementById('er').textContent = 'Velg figur og navn først.'; return; }
+    st.i = 0; save(); question();
+  };
+}
+
+function question(){
+  const q = Q[st.i], a = st.answers[q.id];
+  let body = '';
+  if (q.type === 'choice') body = q.options.map((o,k)=>`<button class="opt ${a===o?'sel':''}" data-k="${k}">${esc(o)}</button>`).join('');
+  else if (q.type === 'number') body = `<input id="inp" type="text" inputmode="decimal" placeholder="Skriv et tall${q.unit?' ('+esc(q.unit)+')':''}" value="${a!=null?esc(a):''}">`;
+  else body = `<textarea id="inp" rows="3" placeholder="Ditt svar">${a!=null?esc(a):''}</textarea>`;
+  const last = st.i === Q.length-1;
+  app.innerHTML = `<div class="meta">${esc(st.avatar)} ${esc(st.name)} · Spørsmål ${st.i+1} av ${Q.length}</div>
+    <div class="prog"><i style="width:${(st.i/Q.length)*100}%"></i></div>
+    <div class="card"><p class="q">${esc(q.text)}</p>${body}<div class="err" id="er"></div>
+    <div class="nav">${st.i>0?'<button class="main sec" id="bk">Tilbake</button>':''}
+    <button class="main" id="nx">${last?'Send inn':'Neste'}</button></div></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    st.answers[q.id] = q.options[b.dataset.k]; save();
+    app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x===b));
+  });
+  const inp = document.getElementById('inp');
+  if (inp) inp.oninput = () => { st.answers[q.id] = inp.value; save(); };
+  const bk = document.getElementById('bk'); if (bk) bk.onclick = () => { st.i--; save(); question(); };
+  document.getElementById('nx').onclick = () => {
+    const v = st.answers[q.id], er = document.getElementById('er');
+    if (v == null || String(v).trim() === '') { er.textContent = 'Svar før du går videre.'; return; }
+    if (q.type === 'number' && isNaN(Number(String(v).replace(',', '.').replace(/\s/g,'')))) { er.textContent = 'Skriv et gyldig tall.'; return; }
+    if (last) submit(); else { st.i++; save(); question(); }
+  };
+}
+
+async function submit(){
+  app.innerHTML = `<div class="card center"><p>Sender inn …</p></div>`;
+  const payload = { action:'submit', quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, answers:st.answers, ts:new Date().toISOString() };
+  try {
+    // text/plain unngår CORS-preflight mot Apps Script
+    await fetch(C.API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+    st.done = true; save(); done();
+  } catch(e) {
+    app.innerHTML = `<div class="card center"><p>Kunne ikke sende. Sjekk nettet.</p><button class="main" id="rt">Prøv igjen</button></div>`;
+    document.getElementById('rt').onclick = submit;
+  }
+}
+
+function done(){
+  app.innerHTML = `<div class="card center"><div class="big">${esc(st.avatar)}</div>
+    <h2 style="margin:6px 0">Takk, ${esc(st.name)}!</h2>
+    <p>Svarene dine er sendt inn. Quizmasteren ser resultatene.</p></div>`;
+}
+start();
+}
+</script>
+</body>
+</html>

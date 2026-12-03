@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quiz – admin</title>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6;color:#14213d}
+main{max-width:1000px;margin:0 auto;padding:20px 16px}
+h1{margin:0 0 14px;font-size:26px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px #0001;margin-bottom:16px}
+#qr{padding:8px;background:#fff;display:inline-block}
+input{font-size:16px;padding:10px;border:2px solid #e5e7eb;border-radius:10px;width:220px}
+button{font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:#fca311;font-weight:700;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+.ok{color:#16a34a;font-weight:600}.no{color:#dc2626}.man{color:#b45309}
+.score{font-size:18px;font-weight:800}
+.scroll{overflow-x:auto}
+#url{word-break:break-all;font-size:14px}
+.mut{color:#6b7280;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t">Quiz – admin</h1>
+<div class="row">
+  <div class="card"><div id="qr"></div><div id="url"></div><p class="mut">Vis denne QR-koden på skjerm, deltagere scanner med kameraet.</p></div>
+  <div class="card" style="flex:1;min-width:260px">
+    <label>Admin-nøkkel<br><input id="key" type="password"></label>
+    <button id="ld">Hent resultater</button>
+    <p class="mut">Oppdateres automatisk hvert 10. sekund. <span id="st"></span></p>
+  </div>
+</div>
+<div class="card scroll"><table id="tb"><thead></thead><tbody><tr><td class="mut">Ingen data ennå.</td></tr></tbody></table></div>
+</main>
+<script>
+{
+const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('t').textContent = C.TITLE + ' – admin';
+const quizUrl = location.href.replace(/admin\.html.*$/, '');
+document.getElementById('url').textContent = quizUrl;
+try { new QRCode(document.getElementById('qr'), { text: quizUrl, width: 220, height: 220 }); } catch(e){}
+const keyEl = document.getElementById('key');
+try { keyEl.value = localStorage.getItem('quiz_admin_key') || ''; } catch(e){}
+let timer;
+async function load(){
+  const key = keyEl.value.trim(); if (!key) return;
+  try { localStorage.setItem('quiz_admin_key', key); } catch(e){}
+  const st = document.getElementById('st');
+  try {
+    const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`);
+    const d = await r.json();
+    if (d.error) { st.textContent = 'Feil: ' + d.error; return; }
+    render(d.results);
+    st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
+  } catch(e) { st.textContent = 'Kunne ikke hente (' + e.message + ')'; }
+}
+function render(rows){
+  rows.sort((a,b) => b.score - a.score || a.ts.localeCompare(b.ts));
+  document.querySelector('#tb thead').innerHTML = `<tr><th>#</th><th>Deltager</th><th>Poeng</th>${Q.map((q,i)=>`<th title="${esc(q.text)}">${i+1}</th>`).join('')}<th>Tid</th></tr>`;
+  document.querySelector('#tb tbody').innerHTML = rows.length ? rows.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${esc(r.avatar)} ${esc(r.name)}</td><td class="score">${esc(r.score)}/${Q.length}</td>
+    ${Q.map(q=>{const g=r.grades[q.id]||{};const cls=g.correct===true?'ok':g.correct===false?'no':'man';
+      return `<td class="${cls}">${esc(r.answers[q.id])}${g.correct===false&&g.fasit!=null?`<br><span class="mut">(${esc(g.fasit)})</span>`:''}</td>`}).join('')}
+    <td class="mut">${esc(new Date(r.ts).toLocaleTimeString('no'))}</td></tr>`).join('')
+    : '<tr><td class="mut">Ingen svar ennå.</td></tr>';
+}
+document.getElementById('ld').onclick = () => { load(); clearInterval(timer); timer = setInterval(load, 10000); };
+if (keyEl.value) document.getElementById('ld').click();
+}
+</script>
+</body>
+</html>

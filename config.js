@@ -1,22 +1,193 @@
-// === Rediger her ===
 window.QUIZ_CONFIG = {
-  // Lim inn Web App-URL fra Google Apps Script (Deploy > New deployment > Web app)
   API_URL: "https://script.google.com/macros/s/AKfycbzmHv49cMIMGRKDiDgynQrGLLLNlLonehv8EwHUCJknHKz-ktC6o6aN0EB55ha-y88-Lw/exec",
-  TITLE: "Julequiz POC",
-  QUIZ_ID: "poc1",
+  TITLE: "Dåpsquiz – Hvor godt kjenner du Jakob?",
+  QUIZ_ID: "jakob1",
 };
-
-// Spørsmål. Fasit ligger IKKE her (den ligger i Code.gs), så deltagere kan ikke jukse via kildekoden.
-// type: "choice" (velg alternativ) | "number" (angi tall) | "text" (fritekst)
+// type: choice | number | text. tip:true = tippespørsmål uten fasit. Fasit ligger i Code.gs.
 window.QUIZ_QUESTIONS = [
-  { id: "q1", type: "choice", text: "Hva er hovedstaden i Norge?", options: ["Bergen", "Oslo", "Trondheim", "Fredrikstad"] },
-  { id: "q2", type: "number", text: "Hvor mange fylker har Norge i 2026?", unit: "fylker" },
-  { id: "q3", type: "choice", text: "Hvilken farge har en moden banan?", options: ["Grønn", "Gul", "Blå"] },
-  { id: "q4", type: "text",   text: "Hva heter Fredrikstads gamle festningsby?" },
-  { id: "q5", type: "number", text: "Hvor mange minutter er det i et døgn?" },
+ {
+  "id": "q1",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hvor lang var Jakob da han ble født?",
+  "options": [
+   "48 cm",
+   "50 cm",
+   "52 cm",
+   "64 cm – nesten lengre enn Bestefar!"
+  ]
+ },
+ {
+  "id": "q2",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hva veide Jakob ved fødselen?",
+  "options": [
+   "3 250 gram",
+   "3 580 gram",
+   "3 886 gram",
+   "5 800 gram – nesten mer enn Bestefar"
+  ]
+ },
+ {
+  "id": "q3",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hva veier Jakob omtrent nå, 4,5 måneder gammel?",
+  "options": [
+   "5,5 kg",
+   "6,5 kg",
+   "7,5 kg",
+   "15 kg"
+  ]
+ },
+ {
+  "id": "q4",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hvilken dato ble Jakob født?",
+  "options": [
+   "14. juli",
+   "15. juli",
+   "16. juli"
+  ]
+ },
+ {
+  "id": "q5",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hvem deler Jakob bursdag med?",
+  "options": [
+   "Bestemor",
+   "Tante Anja",
+   "Kongen"
+  ]
+ },
+ {
+  "id": "q6",
+  "type": "choice",
+  "round": "Runde 2 – Jakobs personlighet",
+  "text": "Hva beskriver Jakob best?",
+  "options": [
+   "En alvorlig liten filosof",
+   "En skikkelig grinebiter",
+   "En blid gutt som smiler til det meste",
+   "En mellomleder med store forventninger"
+  ]
+ },
+ {
+  "id": "q7",
+  "type": "choice",
+  "round": "Runde 2 – Jakobs personlighet",
+  "text": "Hva er Jakobs favorittaktivitet?",
+  "options": [
+   "Babygymmen",
+   "Se på søsknene",
+   "Die",
+   "Våkennetter"
+  ]
+ },
+ {
+  "id": "q8",
+  "type": "choice",
+  "round": "Runde 2 – Jakobs personlighet",
+  "text": "Hva er mest sannsynlig å få Jakob til å smile?",
+  "options": [
+   "Et morsomt ansikt",
+   "En kjent stemme",
+   "Oppmerksomhet fra familien",
+   "Alt ovennevnte – han er lett å bestikke"
+  ]
+ },
+ {
+  "id": "q9",
+  "type": "choice",
+  "round": "Runde 2 – Jakobs personlighet",
+  "text": "Hva er Jakobs største styrke så langt?",
+  "options": [
+   "Eksepsjonell blidhet",
+   "Imponerende matlyst",
+   "Evnen til å sjarmere alle",
+   "Å få hele familien til å tilpasse seg hans timeplan"
+  ]
+ },
+ {
+  "id": "q10",
+  "type": "choice",
+  "round": "Runde 3 – Babyeksamen",
+  "text": "Hvor mange bein har en nyfødt baby omtrent?",
+  "options": [
+   "206",
+   "250",
+   "270",
+   "350"
+  ]
+ },
+ {
+  "id": "q11",
+  "type": "choice",
+  "round": "Runde 3 – Babyeksamen",
+  "text": "Hvor mange bleier bruker en baby i snitt det første leveåret?",
+  "options": [
+   "500",
+   "1 500",
+   "2 500–3 000",
+   "Tilsvarende 1 Bitcoin"
+  ]
+ },
+ {
+  "id": "q12",
+  "type": "choice",
+  "round": "Runde 3 – Babyeksamen",
+  "text": "Hvor mange timer søvn trenger en baby på 4–5 måneder vanligvis i døgnet?",
+  "options": [
+   "8–10 timer",
+   "10–12 timer",
+   "12–16 timer",
+   "20 timer, men aldri når foreldrene ønsker det"
+  ]
+ },
+ {
+  "id": "q13",
+  "type": "choice",
+  "round": "Runde 4 – Fremtiden til Jakob",
+  "text": "Hva blir Jakobs første ord?",
+  "options": [
+   "Mamma",
+   "Pappa",
+   "Tobias",
+   "«Mer!»"
+  ],
+  "tip": true
+ },
+ {
+  "id": "q14",
+  "type": "choice",
+  "round": "Runde 4 – Fremtiden til Jakob",
+  "text": "Hvem kommer Jakob til å bli mest lik når han vokser opp?",
+  "options": [
+   "Mamma",
+   "Pappa",
+   "En god blanding",
+   "Seg selv – med foreldrenes verste egenskaper"
+  ],
+  "tip": true
+ },
+ {
+  "id": "q15",
+  "type": "choice",
+  "round": "Runde 4 – Fremtiden til Jakob",
+  "text": "Hva er mest sannsynlig at Jakob kommer til å gjøre når han blir tenåring?",
+  "options": [
+   "Rydde rommet frivillig",
+   "Stå opp tidlig i helgene",
+   "Spørre om penger",
+   "Fortsatt smile seg ut av alle problemer"
+  ],
+  "tip": true
+ }
 ];
 
-// Alias + avatarer deltagerne velger blant
 window.QUIZ_AVATARS = [
   ["🦊", "Rask Rev"], ["🐻", "Bamse Bjørn"], ["🦉", "Klok Ugle"], ["🐧", "Kul Pingvin"],
   ["🐙", "Åtte-Armer"], ["🦄", "Enhjørning"], ["🐢", "Turbo Skilpadde"], ["🦁", "Løvehjerte"],

@@ -36,11 +36,12 @@ th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align
     <p class="mut">Oppdateres automatisk hvert 10. sekund. <span id="st"></span></p>
   </div>
 </div>
+<div class="card" id="sum"></div>
 <div class="card scroll"><table id="tb"><thead></thead><tbody><tr><td class="mut">Ingen data ennå.</td></tr></tbody></table></div>
 </main>
 <script>
 {
-const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS;
+const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS, MAX = Q.filter(q=>!q.tip).length;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('t').textContent = C.TITLE + ' – admin';
 const quizUrl = location.href.replace(/admin\.html.*$/, '');
@@ -61,11 +62,20 @@ async function load(){
     st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
   } catch(e) { st.textContent = 'Kunne ikke hente (' + e.message + ')'; }
 }
+function summary(rows){
+  document.getElementById('sum').innerHTML = '<h2 style="margin:0 0 8px;font-size:20px">Svarfordeling</h2>' + Q.filter(q=>q.type==='choice').map((q,i)=>{
+    const n=rows.length||1, fas=rows.find(r=>r.grades[q.id]&&r.grades[q.id].fasit!=null);
+    const cnt=q.options.map(o=>rows.filter(r=>r.answers[q.id]===o).length), top=Math.max(...cnt);
+    return `<div style="margin:12px 0"><b>${Q.indexOf(q)+1}. ${esc(q.text)}</b>${q.tip?' <span class="man">(tipping – flest stemmer uthevet)</span>':''}`+
+      q.options.map((o,k)=>{const right=q.tip?(cnt[k]===top&&top>0):fas&&fas.grades[q.id].fasit===o;
+        return `<div style="display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0"><span style="flex:0 0 45%" class="${right?(q.tip?'man':'ok'):''}">${esc(o)}</span><span style="flex:1;background:#e5e7eb;border-radius:4px;height:14px"><i style="display:block;height:100%;border-radius:4px;width:${cnt[k]/n*100}%;background:${right?(q.tip?'#f59e0b':'#16a34a'):'#9ca3af'}"></i></span><span style="width:24px;text-align:right">${cnt[k]}</span></div>`}).join('')+'</div>'}).join('');
+}
 function render(rows){
+  summary(rows);
   rows.sort((a,b) => b.score - a.score || a.ts.localeCompare(b.ts));
   document.querySelector('#tb thead').innerHTML = `<tr><th>#</th><th>Deltager</th><th>Poeng</th>${Q.map((q,i)=>`<th title="${esc(q.text)}">${i+1}</th>`).join('')}<th>Tid</th></tr>`;
   document.querySelector('#tb tbody').innerHTML = rows.length ? rows.map((r,i)=>`<tr>
-    <td>${i+1}</td><td>${esc(r.avatar)} ${esc(r.name)}</td><td class="score">${esc(r.score)}/${Q.length}</td>
+    <td>${i+1}</td><td>${esc(r.avatar)} ${esc(r.name)}</td><td class="score">${esc(r.score)}/${MAX}</td>
     ${Q.map(q=>{const g=r.grades[q.id]||{};const cls=g.correct===true?'ok':g.correct===false?'no':'man';
       return `<td class="${cls}">${esc(r.answers[q.id])}${g.correct===false&&g.fasit!=null?`<br><span class="mut">(${esc(g.fasit)})</span>`:''}</td>`}).join('')}
     <td class="mut">${esc(new Date(r.ts).toLocaleTimeString('no'))}</td></tr>`).join('')

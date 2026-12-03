@@ -81,7 +81,7 @@ function question(){
   const last = st.i === Q.length-1;
   app.innerHTML = `<div class="meta">${esc(st.avatar)} ${esc(st.name)} · Spørsmål ${st.i+1} av ${Q.length}</div>
     <div class="prog"><i style="width:${(st.i/Q.length)*100}%"></i></div>
-    <div class="card"><p class="q">${esc(q.text)}</p>${body}<div class="err" id="er"></div>
+    <div class="card">${q.round?`<div style="color:#b45309;font-size:14px;font-weight:600;margin-bottom:4px">${esc(q.round)}${q.tip?' · tippespørsmål':''}</div>`:''}<p class="q">${esc(q.text)}</p>${body}<div class="err" id="er"></div>
     <div class="nav">${st.i>0?'<button class="main sec" id="bk">Tilbake</button>':''}
     <button class="main" id="nx">${last?'Send inn':'Neste'}</button></div></div>`;
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {

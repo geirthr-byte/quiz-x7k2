@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quiz – utskrift</title>
+<script src="config.js?v=14"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:12pt/1.35 Georgia,'Times New Roman',serif;color:#000;background:#e5e7eb}
+.tools{font-family:system-ui,sans-serif;font-size:15px;background:#14213d;color:#fff;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#fca311;color:#14213d;cursor:pointer}
+.tools button.s{background:#ffffff22;color:#fff}
+.tools input{font-size:15px;padding:8px;border-radius:8px;border:0;width:150px}
+.sheet{background:#fff;max-width:210mm;margin:16px auto;padding:16mm 16mm 12mm;box-shadow:0 2px 12px #0003}
+h1{font-size:20pt;margin:0 0 4mm;text-align:center}
+.who{display:flex;gap:8mm;margin:0 0 5mm;font-size:12pt}
+.who span{flex:1;border-bottom:1px solid #000;padding-bottom:1mm}
+.who span.sc{flex:0 0 34mm}
+h2{font-size:12pt;margin:5mm 0 2mm;padding:1mm 2mm;background:#eee;border-left:3mm solid #000;break-after:avoid}
+.q{break-inside:avoid;margin:0 0 3.5mm;display:flex;gap:4mm}
+.q .b{flex:1}
+.q .t{font-weight:700;margin-bottom:1mm}
+.q img{width:32mm;height:32mm;object-fit:cover;border-radius:2mm;flex:none}
+.o{display:grid;grid-template-columns:1fr 1fr;gap:.6mm 6mm}
+.o div{display:flex;gap:2mm;align-items:flex-start}
+.o i{flex:none;width:4mm;height:4mm;border:1.2px solid #000;border-radius:1mm;margin-top:1mm;font-style:normal;font-size:10pt;line-height:3.4mm;text-align:center}
+.o .r{font-weight:700}
+.line{border-bottom:1px solid #000;height:8mm}
+.tipn{font-weight:400;font-style:italic;font-size:10pt}
+.fas .who{display:none}
+@media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none;padding:0;max-width:none}@page{size:A4;margin:14mm}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <button id="pr">🖨 Skriv ut</button>
+  <button class="s" id="sv">Svarark</button>
+  <input id="k" type="password" placeholder="Admin-nøkkel">
+  <button class="s" id="fa">Fasit (til quizmaster)</button>
+  <span id="msg"></span>
+</div>
+<div class="sheet" id="sheet"></div>
+<script>
+{
+const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sheet = document.getElementById('sheet'), msg = document.getElementById('msg'), k = document.getElementById('k');
+try { k.value = localStorage.getItem('quiz_admin_key') || ''; } catch(e) {}
+function render(fas){
+  const max = Q.filter(q => !q.tip).length; let round = null, n = 0;
+  sheet.className = 'sheet' + (fas ? ' fas' : '');
+  sheet.innerHTML = `<h1>${esc(C.TITLE)}${fas ? ' – FASIT' : ''}</h1>
+    <div class="who"><span>Navn:</span><span class="sc">Poeng: &nbsp; &nbsp; &nbsp; / ${max}</span></div>` +
+    Q.map(q => {
+      n++; let h = '';
+      if (q.round !== round) { round = q.round; if (round) h += `<h2>${esc(round)}</h2>`; }
+      const f = fas && fas[q.id] ? fas[q.id].answer : null;
+      const body = q.type === 'choice'
+        ? `<div class="o">${q.options.map(o => `<div class="${f != null && o === f ? 'r' : ''}"><i>${f != null && o === f ? '✓' : ''}</i><span>${esc(o)}</span></div>`).join('')}</div>`
+        : fas ? `<div class="r">${esc([].concat(f ?? '–').join(' / '))}</div>` : `<div class="line"></div>`;
+      return h + `<div class="q"><div class="b"><div class="t">${n}. ${esc(q.text)}${q.tip ? ' <span class="tipn">(tippespørsmål – ingen poeng)</span>' : ''}</div>${body}</div>${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}</div>`;
+    }).join('');
+}
+document.getElementById('pr').onclick = () => window.print();
+document.getElementById('sv').onclick = () => { msg.textContent = ''; render(null); };
+document.getElementById('fa').onclick = async () => {
+  msg.textContent = 'Henter fasit …';
+  try {
+    const key = k.value.trim(); try { localStorage.setItem('quiz_admin_key', key); } catch(e) {}
+    const d = await quizApi('action=results&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key));
+    if (d.error) throw new Error(d.error);
+    render(d.fasit || {}); msg.textContent = 'Fasit vist – ikke del dette arket 🙂';
+  } catch(e) { msg.textContent = 'Feil: ' + e.message; }
+};
+render(null);
+}
+</script>
+</body>
+</html>

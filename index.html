@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=27"></script>
-<script src="podium.js?v=27"></script>
-<script src="mirror.js?v=27"></script>
+<script src="config.js?v=28"></script>
+<script src="podium.js?v=28"></script>
+<script src="mirror.js?v=28"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -150,7 +150,7 @@ function funText(el, list){
   return () => clearInterval(iv);
 }
 const WAIT_ANSWERS = ['Vurderer trynefaktor', 'Sjekker dopingtest', 'Leser ansiktsuttrykk', 'Retter feil svar', 'Riktig så langt: 0'];
-const WAIT_GREET = ['Hvitvasker', 'Fjerner obskøne ord', 'Retter skrivefeil', 'Retusjerer bildet', 'Forkaster teksten'];
+const WAIT_GREET = ['Hvitvasker', 'Fjerner obskøne ord', 'Retter skrivefeil', 'Retusjerer bildet', 'Forkaster teksten', 'Fjerner ironi', 'Fjerner dobbelthaker', 'Sensurerer', 'Publiserer på TikTok', 'Lager meme', 'Tagger kjendiser', 'Siste justering', 'Strammer muttere'];
 async function submit(){
   app.innerHTML = `<div class="card center"><div class="big">⏳</div><p id="wt" style="font-size:19px;font-weight:600;min-height:1.5em"></p></div>`;
   funText(document.getElementById('wt'), WAIT_ANSWERS);
@@ -288,7 +288,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '27';
+const VERSION = '28';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

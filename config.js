@@ -37,10 +37,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Oppvarming",
   "text": "Hvilket dyr har omtrent like lang graviditet som mennesker?",
   "options": [
-   "Hund",
-   "Katt",
    "Sjimpanse",
-   "Elefant"
+   "Hund",
+   "Elefant",
+   "Katt"
   ]
  },
  {
@@ -49,10 +49,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Oppvarming",
   "text": "Hvor gammel er et barn vanligvis når det begynner å miste sine første melketenner?",
   "options": [
-   "3 år",
-   "5 år",
+   "4 år",
    "6 år",
-   "9 år"
+   "8 år",
+   "10 år"
   ]
  },
  {
@@ -61,10 +61,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Oppvarming",
   "text": "Hvor mange barn ble født i Norge i 2025?",
   "options": [
+   "31 000",
    "38 000",
    "46 000",
-   "55 000",
-   "72 000"
+   "55 000"
   ]
  },
  {
@@ -85,9 +85,9 @@ window.QUIZ_QUESTIONS = [
   "round": "Oppvarming",
   "text": "Hvem av gjestene har et navn med betydningen «Vakker som Tor»?",
   "options": [
+   "Turid",
    "Tor",
    "Theodor",
-   "Turid",
    "Anja"
   ]
  },
@@ -121,9 +121,9 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 1 – Jakob-fakta",
   "text": "Hvor lang var Jakob da han ble født?",
   "options": [
-   "48 cm",
-   "50 cm",
    "52 cm",
+   "54 cm",
+   "56 cm",
    "64 cm – nesten lengre enn Bestefar!"
   ]
  },
@@ -133,9 +133,9 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 1 – Jakob-fakta",
   "text": "Hva veide Jakob ved fødselen?",
   "options": [
-   "3 250 gram",
-   "3 580 gram",
+   "3 480 gram",
    "3 886 gram",
+   "4 120 gram",
    "5 800 gram – nesten mer enn Bestefar!"
   ]
  },
@@ -157,10 +157,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 1 – Jakob-fakta",
   "text": "Hvilken dato ble Jakob født?",
   "options": [
-   "14. juli",
    "15. juni",
-   "15. juli",
-   "16. juli"
+   "13. juli",
+   "14. juli",
+   "15. juli"
   ]
  },
  {
@@ -169,10 +169,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 1 – Jakob-fakta",
   "text": "Hvem deler Jakob bursdag med?",
   "options": [
-   "Bestemor",
-   "Tante Anja",
    "Kongen",
-   "Dronningen"
+   "Dronningen",
+   "Bestemor",
+   "Tante Anja"
   ]
  },
  {
@@ -181,10 +181,10 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange bein har en nyfødt baby omtrent?",
   "options": [
+   "150",
    "206",
    "250",
-   "270",
-   "350"
+   "270"
   ]
  },
  {
@@ -193,8 +193,8 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange ganger raskere slår hjertet til en baby enn hjertet til en voksen omtrent?",
   "options": [
-   "Like raskt",
    "Halvparten så raskt",
+   "Like raskt",
    "2 ganger",
    "4 ganger"
   ]
@@ -205,9 +205,9 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange bleier bruker en baby i snitt det første leveåret?",
   "options": [
-   "500",
-   "1 500",
    "2 500–3 000",
+   "4 000–5 000",
+   "6 000–7 000",
    "Tilsvarende 1 Bitcoin"
   ]
  },
@@ -217,9 +217,9 @@ window.QUIZ_QUESTIONS = [
   "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange timer søvn trenger en baby på 4–5 måneder vanligvis i døgnet?",
   "options": [
-   "8–10 timer",
    "10–12 timer",
    "12–16 timer",
+   "16–18 timer",
    "20 timer, men aldri når foreldrene ønsker det"
   ]
  },

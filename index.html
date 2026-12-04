@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=17"></script>
-<script src="podium.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="podium.js?v=18"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -111,6 +111,7 @@ function start(){
   };
 }
 
+let moving = false;
 function question(){
   const q = Q[st.i], a = st.answers[q.id];
   let body = '';
@@ -121,14 +122,17 @@ function question(){
   app.innerHTML = `<div class="meta">${okPhoto(st.photo)?`<img src="${st.photo}" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;object-fit:cover">`:esc(st.avatar)} ${esc(st.name)} · Spørsmål ${st.i+1} av ${Q.length}</div>
     <div class="prog"><i style="width:${(st.i/Q.length)*100}%"></i></div>
     <div class="card">${q.round?`<div style="color:#b45309;font-size:14px;font-weight:600;margin-bottom:4px">${esc(q.round)}${q.tip?' · tippespørsmål':''}</div>`:''}${q.image?`<img src="${esc(q.image)}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px;display:block">`:''}<p class="q">${esc(q.text)}</p>${body}<div class="err" id="er"></div>
-    <div class="nav">${st.i>0?'<button class="main sec" id="bk">Tilbake</button>':''}
-    <button class="main" id="nx">${last?'Send inn':'Neste'}</button></div></div>`;
+    <div class="nav">${st.i>0?'<button class="main sec" id="bk">◀ Tilbake</button>':''}
+    <button class="main" id="nx" ${a==null||String(a).trim()===''?'disabled':''}>${last?'Send inn':'Neste ▶'}</button></div></div>`;
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     st.answers[q.id] = q.options[b.dataset.k]; save();
     app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x===b));
+    const nx = document.getElementById('nx'); if (nx) nx.disabled = false;
+    // gå automatisk videre (ikke på siste spørsmål – der må man trykke «Send inn»)
+    if (!last && !moving) { moving = true; const at = st.i; setTimeout(() => { moving = false; if (st.i === at && !st.done && b.isConnected) { st.i++; save(); question(); } }, 350); }
   });
   const inp = document.getElementById('inp');
-  if (inp) inp.oninput = () => { st.answers[q.id] = inp.value; save(); };
+  if (inp) inp.oninput = () => { st.answers[q.id] = inp.value; save(); document.getElementById('nx').disabled = inp.value.trim() === ''; };
   const bk = document.getElementById('bk'); if (bk) bk.onclick = () => { st.i--; save(); question(); };
   document.getElementById('nx').onclick = () => {
     const v = st.answers[q.id], er = document.getElementById('er');
@@ -199,7 +203,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false;
-const VERSION = '17';
+const VERSION = '18';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

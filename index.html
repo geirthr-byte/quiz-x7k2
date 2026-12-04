@@ -102,6 +102,18 @@ function question(){
 
 async function submit(){
   app.innerHTML = `<div class="card center"><p>Sender inn …</p></div>`;
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
+    const d = await r.json();
+    if (d.ended) {
+      st.done = true; save(); clearInterval(poll);
+      app.innerHTML = `<div class="card center"><div class="big">⏰</div><h2 style="margin:6px 0">Du var for sen!</h2>
+        <p>Quizen er avsluttet, så svarene dine ble ikke registrert.</p><button class="main" id="sp">Se resultatene 🏆</button></div>`;
+      document.getElementById('sp').onclick = () => showPodium(app, d.results || []);
+      return;
+    }
+  } catch(e) {}
   const payload = { action:'submit', quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, answers:st.answers, ts:new Date().toISOString() };
   const body = JSON.stringify(payload);
   let sent = false;

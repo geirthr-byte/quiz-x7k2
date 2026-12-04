@@ -26,6 +26,7 @@
     .mr .ctr{text-align:center}.mr .ctr h2{margin:6px 0;font-size:24px}
   </style>`;
   const track = p => {
+    if (!p.h || !p.h.length) return '';
     const max = Math.max(1, p.max || 1), h = p.h || [];
     return `<div class="trk"><div class="fin"></div>${h.map((x, i) => {
       const from = prev && prev[i] ? prev[i].pts : x.pts;
@@ -33,13 +34,13 @@
   };
   window.showMirror = function (app, p, Q, st, C) {
     let body = '';
-    if (p.t === 'intro') body = `<div class="ctr"><h2>${esc(C.TITLE)}</h2><p>${esc(p.n)} deltagere</p><p>Hvem skjuler seg bak hestene i tet? 🏇</p></div>`;
+    if (p.t === 'intro') body = `<div class="ctr"><h2>${esc(C.TITLE)}</h2><p>${esc(p.n)} deltagere</p><p>Først: spådommene om fremtiden 🔮</p></div>`;
     else if (p.t === 'final') body = `<div class="ctr"><div style="font-size:54px">🏁</div><h2>Målgang!</h2><p>Hvem skjuler seg bak hestene?</p></div>`;
     else if (p.t === 'tips') body = `<div class="mq">🔮 Dere spår at …</div>` + (p.tips || []).map(t => {
       const q = Q.find(x => x.id === t.id); if (!q) return '';
       if (t.k < 0) return `<div class="tp"><small>${esc(q.text)}</small><b>Ingen har tippet 🤷</b></div>`;
       const mine = st.answers && st.answers[q.id] === q.options[t.k];
-      return `<div class="tp"><small>${esc(q.lead || q.text)} …</small><b>${esc(q.options[t.k])}</b><span>${esc(t.pct)} % av dere${t.tie ? ' · etter målfoto' : ''}${mine ? ' · du også!' : ''}</span><br><i>${esc((q.quips || [])[t.k] || '')}</i></div>`; }).join('');
+      return `<div class="tp"><small>${esc(q.lead || q.text)} …</small><b>${esc(q.options[t.k])}</b><span>${esc(t.pct)} % av dere${t.tie ? ' · etter målfoto' : ''}${mine ? ' · du også!' : ''}</span><br><i>${esc((q.quips || [])[t.k] || '')}</i></div>`; }).join('') + (p.fort ? `<div style="background:#fca311;color:#14213d;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:800;font-size:17px;line-height:1.25"><span style="display:block;font-size:12px;opacity:.75">Konklusjon</span>${esc(p.fort)}</div>` : '');
     else if (p.t === 'q') {
       const q = Q.find(x => x.id === p.id);
       if (q) {

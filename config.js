@@ -117,7 +117,8 @@ window.QUIZ_QUESTIONS = [
   ],
   "peek": {
    "img": "img/jakob-hatt.png",
-   "line": "Hipp hipp hurra!"
+   "line": "Hipp hipp hurra!",
+   "sides": ["l", "b"]
   }
  },
  {

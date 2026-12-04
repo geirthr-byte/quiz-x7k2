@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=8"></script>
-<script src="podium.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="podium.js?v=9"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -154,25 +154,17 @@ async function submit(){
   } catch(e) {}
   const payload = { action:'submit', quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, photo: okPhoto(st.photo) ? st.photo : '', answers:st.answers, ts:new Date().toISOString() };
   const body = JSON.stringify(payload);
-  let sent = false;
-  try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
-    await fetch(C.API_URL, { method:'POST', mode:'no-cors', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body, signal: ctl.signal });
-    clearTimeout(t); sent = true;
-  } catch(e) {}
-  if (!sent) {
-    // Reserve: skjemabasert POST til skjult iframe (tar med bildet, fungerer der fetch blokkeres)
-    sent = await new Promise(res => {
-      const name = 'sink' + Date.now();
-      const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
-      const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
-      const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
-      document.body.append(f, fm);
-      const t = setTimeout(() => res(true), 8000);
-      f.onload = () => { clearTimeout(t); res(true); };
-      fm.submit();
-    });
-  }
+  // Skjema-POST til skjult iframe: fungerer i alle nettlesere, også Safari/Chrome på iPhone
+  const sent = await new Promise(res => {
+    const name = 'sink' + Date.now();
+    const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
+    const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
+    const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
+    document.body.append(f, fm);
+    const t = setTimeout(() => res(true), 10000);
+    f.onload = () => { clearTimeout(t); res(true); };
+    fm.submit();
+  });
   if (sent) { st.done = true; save(); done(); }
   else {
     app.innerHTML = `<div class="card center"><p>Kunne ikke sende. Sjekk nettet.</p><button class="main" id="rt">Prøv igjen</button></div>`;
@@ -195,7 +187,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false;
-const VERSION = '8';
+const VERSION = '9';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

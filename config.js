@@ -118,7 +118,10 @@ window.QUIZ_QUESTIONS = [
   "peek": {
    "img": "img/jakob-hatt.png",
    "line": "Hipp hipp hurra!",
-   "sides": ["l", "b"]
+   "sides": [
+    "l",
+    "b"
+   ]
   }
  },
  {
@@ -194,9 +197,57 @@ window.QUIZ_QUESTIONS = [
   ]
  },
  {
+  "id": "q29",
+  "type": "choice",
+  "round": "Runde 2 – Dåpstrivia",
+  "text": "Hva symboliserte dåpsvannet i kristen tradisjon?",
+  "options": [
+   "Rikdom",
+   "Renselse og nytt liv",
+   "Styrke",
+   "Lang levetid"
+  ]
+ },
+ {
+  "id": "q30",
+  "type": "choice",
+  "round": "Runde 2 – Dåpstrivia",
+  "text": "Hva var en gammel skikk knyttet til dåpskjolen?",
+  "options": [
+   "Den skulle være rød",
+   "Den skulle brennes etter dåpen",
+   "Den skulle sys av barnets mor samme dag",
+   "Den skulle gå i arv i familien"
+  ]
+ },
+ {
+  "id": "q31",
+  "type": "choice",
+  "round": "Runde 2 – Dåpstrivia",
+  "text": "Hvorfor fikk barnet ofte mange faddere?",
+  "options": [
+   "For at flere skulle dele ansvaret for barnets kristne oppdragelse",
+   "For å vise hvor rik familien var",
+   "For å få flere gaver",
+   "For å sikre at barnet fikk et langt navn"
+  ]
+ },
+ {
+  "id": "q32",
+  "type": "choice",
+  "round": "Runde 2 – Dåpstrivia",
+  "text": "Hva var en vanlig gave til dåpsbarnet i gamle dager?",
+  "options": [
+   "En hestesko",
+   "En klokke",
+   "En sølvskje",
+   "En lommekniv"
+  ]
+ },
+ {
   "id": "q10",
   "type": "choice",
-  "round": "Runde 2 – Babyeksamen",
+  "round": "Runde 3 – Babyeksamen",
   "text": "Hvor mange bein har en nyfødt baby omtrent?",
   "options": [
    "150",
@@ -208,7 +259,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q25",
   "type": "choice",
-  "round": "Runde 2 – Babyeksamen",
+  "round": "Runde 3 – Babyeksamen",
   "text": "Hvor mange ganger raskere slår hjertet til en baby enn hjertet til en voksen omtrent?",
   "options": [
    "Halvparten så raskt",
@@ -220,7 +271,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q11",
   "type": "choice",
-  "round": "Runde 2 – Babyeksamen",
+  "round": "Runde 3 – Babyeksamen",
   "text": "Hvor mange bleier bruker en baby i snitt det første leveåret?",
   "options": [
    "2 500–3 000",
@@ -232,7 +283,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q12",
   "type": "choice",
-  "round": "Runde 2 – Babyeksamen",
+  "round": "Runde 3 – Babyeksamen",
   "text": "Hvor mange timer søvn trenger en baby på 4–5 måneder vanligvis i døgnet?",
   "options": [
    "10–12 timer",
@@ -244,7 +295,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q26",
   "type": "choice",
-  "round": "Runde 2 – Babyeksamen",
+  "round": "Runde 3 – Babyeksamen",
   "text": "Hva er den vanligste øyenfargen hos nyfødte i Europa?",
   "options": [
    "Blå/grå",
@@ -256,7 +307,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q13",
   "type": "choice",
-  "round": "Runde 3 – Fremtiden til Jakob",
+  "round": "Runde 4 – Fremtiden til Jakob",
   "text": "Hva blir Jakobs første ord?",
   "options": [
    "Mamma",
@@ -276,7 +327,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q14",
   "type": "choice",
-  "round": "Runde 3 – Fremtiden til Jakob",
+  "round": "Runde 4 – Fremtiden til Jakob",
   "text": "Hvem kommer Jakob til å bli mest lik når han vokser opp?",
   "options": [
    "Mamma",
@@ -296,7 +347,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q15",
   "type": "choice",
-  "round": "Runde 3 – Fremtiden til Jakob",
+  "round": "Runde 4 – Fremtiden til Jakob",
   "text": "Hva er mest sannsynlig at Jakob kommer til å gjøre når han blir tenåring?",
   "options": [
    "Rydde rommet frivillig",
@@ -316,7 +367,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q27",
   "type": "choice",
-  "round": "Runde 3 – Fremtiden til Jakob",
+  "round": "Runde 4 – Fremtiden til Jakob",
   "text": "Hvilken idrett begynner Jakob med først?",
   "options": [
    "Golf – Foooooooore!",

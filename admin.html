@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – admin</title>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6;color:#14213d}
@@ -34,6 +34,8 @@ th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align
     <label>Admin-nøkkel<br><input id="key" type="password"></label>
     <button id="ld">Hent resultater</button>
     <button id="end" style="background:#dc2626;color:#fff;display:none"></button>
+    <button id="cls" style="background:#b45309;color:#fff">🔒 Steng for nye svar</button>
+    <a href="presenter.html" target="_blank" style="display:inline-block;padding:10px 14px;border-radius:10px;background:#14213d;color:#fff;font-weight:700;text-decoration:none">📺 Presenter svar</a>
     <button id="rst" style="background:#374151;color:#fff">🗑 Nullstill alle svar</button>
     <p class="mut">Oppdateres automatisk hvert 10. sekund. <span id="st"></span></p>
   </div>
@@ -60,7 +62,7 @@ async function load(){
     const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`, { credentials:'omit' });
     const d = await r.json();
     if (d.error) { st.textContent = 'Feil: ' + d.error; return; }
-    render(d.results); setEnd(d.ended);
+    render(d.results); setEnd(d.ended); setClosed(d.closed);
     if (!/^✅|^❌/.test(st.textContent)) st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
   } catch(e) { st.textContent = 'Kunne ikke hente (' + e.message + ')'; }
 }
@@ -131,6 +133,17 @@ document.getElementById('rst').onclick = () => {
       st.textContent = `✅ ${d.deleted} svar slettet. Quizen er åpen igjen.`; load();
     } catch(e) { st.textContent = '❌ Klarte ikke å slette (' + e.message + ').'; }
   };
+};
+let closed = false;
+const clsBtn = document.getElementById('cls');
+function setClosed(v){ closed = !!v; clsBtn.textContent = closed ? '🔓 Åpne for svar igjen' : '🔒 Steng for nye svar'; clsBtn.style.background = closed ? '#16a34a' : '#b45309'; }
+clsBtn.onclick = async () => {
+  const st = document.getElementById('st'); st.textContent = 'Lagrer …';
+  try {
+    const r = await fetch(`${C.API_URL}?action=setClosed&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(keyEl.value.trim())}&closed=${closed ? 0 : 1}`, { credentials:'omit' });
+    const d = await r.json(); if (d.error) throw new Error(d.error);
+    setClosed(d.closed); st.textContent = d.closed ? '✅ Stengt for nye svar. Deltagerne ser «følg med på skjermen».' : '✅ Åpnet for svar igjen.';
+  } catch(e) { st.textContent = '❌ ' + e.message; }
 };
 document.getElementById('ld').onclick = () => { load(); clearInterval(timer); timer = setInterval(load, 10000); };
 if (keyEl.value) document.getElementById('ld').click();

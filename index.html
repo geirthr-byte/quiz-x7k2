@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=10"></script>
-<script src="podium.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="podium.js?v=11"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -144,11 +144,12 @@ async function submit(){
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
     const d = await r.json();
-    if (d.ended) {
-      st.done = true; save(); clearInterval(poll);
+    if (d.ended || d.closed) {
+      st.done = true; save(); if (d.ended) clearInterval(poll);
       app.innerHTML = `<div class="card center"><div class="big">⏰</div><h2 style="margin:6px 0">Du var for sen!</h2>
         <p>Quizen er avsluttet, så svarene dine ble ikke registrert.</p><button class="main" id="sp">Se resultatene 🏆</button></div>`;
-      document.getElementById('sp').onclick = () => showPodium(app, d.results || []);
+      document.getElementById('sp').onclick = () => d.ended ? showPodium(app, d.results || []) : null;
+      if (!d.ended) document.getElementById('sp').outerHTML = '<p>Følg med på skjermen – resultatene kommer!</p>';
       return;
     }
   } catch(e) {}
@@ -186,12 +187,16 @@ async function checkStatus(){
       if (st.round && st.round !== d.round) { st = { name: st.name, avatar: st.avatar, photo: st.photo, i: 0, answers: {}, round: d.round }; save(); if (!d.ended) { shown = false; start(); } }
       else if (!st.round) { st.round = d.round; save(); }
     }
+    if (d.closed && !d.ended && !closedShown) { closedShown = true;
+      app.innerHTML = `<div class="card center"><div class="big">📺</div><h2 style="margin:6px 0">Svarene er stengt</h2>
+        <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med på skjermen – resultatene kommer!</p></div>`; return false; }
+    if (!d.closed && closedShown && !d.ended) { closedShown = false; if (st.done) done(); else start(); }
     if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); return true; }
   } catch(e) {}
   return false;
 }
-let poll, shown = false;
-const VERSION = '10';
+let poll, shown = false, closedShown = false;
+const VERSION = '11';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
@@ -203,7 +208,7 @@ async function tick(){ if (!shown && await checkStatus()) shown = true; checkVer
 app.innerHTML = '<div class="card center"><p>Laster …</p></div>';
 checkStatus().then(ended => {
   shown = ended;
-  if (!ended) start();
+  if (!ended && !closedShown) start();
   poll = setInterval(tick, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 });

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Quiz – presentasjon</title>
+<script src="config.js?v=11"></script>
+<script src="podium.js?v=11"></script>
+<style>
+/* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
+:root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:clamp(14px,1.6vw,22px)/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.top{flex:1 1 auto;display:flex;gap:2.5vw;align-items:stretch;min-height:0}
+.qbox{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.round{color:var(--acc);font-weight:700;font-size:.85em}
+.qt{font-size:clamp(20px,3vw,44px);font-weight:800;margin:.2em 0 .5em;line-height:1.15}
+.qimg{max-height:34vh;max-width:30vw;border-radius:16px;align-self:center;object-fit:cover}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.opt{position:relative;background:var(--card);border-radius:14px;padding:.55em .8em;overflow:hidden;border:3px solid transparent;transition:border-color .4s,opacity .4s}
+.opt .bar{position:absolute;inset:0 auto 0 0;background:#ffffff1c;width:0;transition:width 1s ease}
+.opt .tx{position:relative;display:flex;justify-content:space-between;gap:.6em}
+.opt .n{font-weight:800;opacity:0;transition:opacity .4s}
+.rev .opt .n{opacity:1}
+.rev .opt.right{border-color:var(--ok);background:#14532d}
+.rev .opt.top{border-color:var(--acc)}
+.rev .opt:not(.right):not(.top){opacity:.6}
+.badge{display:inline-block;margin-top:.5em;padding:.2em .7em;border-radius:99px;background:var(--ok);color:#052e16;font-weight:800;opacity:0;transition:opacity .4s}
+.rev .badge{opacity:1}
+.track{flex:0 0 auto;margin-top:1.2vh;background:#2d6a4f;border-radius:18px;padding:.5em .8em;position:relative;box-shadow:inset 0 0 0 4px #1b4332}
+.lane{position:relative;height:clamp(38px,8vh,70px);border-bottom:2px dashed #ffffff40}
+.lane:last-child{border:0}
+.finish{position:absolute;top:0;bottom:0;right:3.5em;width:12px;background:repeating-linear-gradient(#fff 0 10px,#111 10px 20px);border-radius:3px}
+.horse{position:absolute;top:50%;left:0;transform:translate(0,-50%);transition:left 1.4s cubic-bezier(.3,1.4,.5,1);display:flex;align-items:center;gap:.2em}
+.horse .h{font-size:clamp(28px,6vh,54px);display:inline-block;transform:scaleX(-1)}
+.horse.go .h{animation:gallop .25s 6 alternate}
+@keyframes gallop{to{transform:scaleX(-1) translateY(-8px) rotate(-6deg)}}
+.horse .q{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#14213d;border:3px solid #fff;font-size:.95em}
+.horse .p{font-weight:800;font-size:.85em;background:#0006;padding:.1em .45em;border-radius:8px}
+.bot{flex:0 0 auto;display:flex;align-items:center;gap:.6em;margin-top:.8vh;font-size:.8em;color:#ffffffb0}
+.bot button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.55em 1.1em;min-height:44px;background:var(--acc);color:#14213d;cursor:pointer}
+.bot button.s{background:#ffffff22;color:#fff}
+.bot .sp{flex:1}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6em}
+.center h1{font-size:clamp(26px,4.5vw,64px);margin:0}
+.center input{font-size:18px;padding:.5em;border-radius:10px;border:0}
+.rot{display:none}
+@media (orientation:portrait) and (max-width:700px){.rot{display:flex;position:fixed;inset:0;background:var(--bg);z-index:5;align-items:center;justify-content:center;text-align:center;padding:2em;font-size:20px}}
+#podwrap{flex:1;overflow:auto;max-width:720px;margin:0 auto;width:100%}
+@media (prefers-reduced-motion:reduce){.horse{transition:none}.horse.go .h{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><p>Laster …</p></div></div>
+<div class="rot">📱↻<br>Snu telefonen til liggende format</div>
+<script>
+{
+const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS;
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANE = ['#e63946', '#3a86ff', '#ffbe0b'], LBL = ['A', 'B', 'C'];
+let key = ''; try { key = localStorage.getItem('quiz_admin_key') || ''; } catch(e) {}
+let R = [], FAS = {}, top3 = [], lanes = [], step = 0;
+const graded = Q.filter(q => !q.tip);
+const api = async qs => { const r = await fetch(C.API_URL + '?' + qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key), { credentials:'omit' }); return r.json(); };
+
+function askKey(msg){
+  app.innerHTML = `<div class="center"><h1>📺 Presenter svar</h1><p>${esc(msg || 'Skriv admin-nøkkelen')}</p><input id="k" type="password"><div class="bot" style="justify-content:center"><button id="ok">Start</button></div></div>`;
+  document.getElementById('ok').onclick = () => { key = document.getElementById('k').value.trim(); try { localStorage.setItem('quiz_admin_key', key); } catch(e) {} load(); };
+}
+async function load(){
+  if (!key) return askKey();
+  app.innerHTML = '<div class="center"><p>Henter svar …</p></div>';
+  try {
+    const d = await api('action=results');
+    if (d.error) return askKey('Feil nøkkel – prøv igjen');
+    R = d.results; FAS = d.fasit || {};
+    const ranked = [...R].sort((a, b) => b.score - a.score || String(a.ts).localeCompare(String(b.ts)));
+    top3 = ranked.slice(0, 3);
+    // tilfeldig banefordeling, så banen ikke avslører plassering
+    lanes = top3.map((p, i) => ({ p, sort: Math.random() })).sort((a, b) => a.sort - b.sort).map(x => x.p);
+    step = 0; render();
+  } catch(e) { app.innerHTML = `<div class="center"><p>Klarte ikke å hente svar (${esc(e.message)}).</p><div class="bot"><button id="rt">Prøv igjen</button></div></div>`; document.getElementById('rt').onclick = load; }
+}
+// steg: 0 = intro, deretter 2 per spørsmål (vis, fasit), så finale
+const lastStep = () => Q.length * 2 + 1;
+const correct = (p, q) => { const f = FAS[q.id]; return f && f.answer != null && String(p.answers[q.id] ?? '').trim().toLowerCase() === String(f.answer).trim().toLowerCase(); };
+const pointsAfter = (p, qi) => Q.slice(0, qi).filter(q => correct(p, q)).length;
+
+function track(qiDone, animate){
+  const max = Math.max(1, graded.length);
+  return `<div class="track"><div class="finish"></div>${lanes.map((p, i) => {
+    const pts = pointsAfter(p, qiDone), pct = pts / max * 100;
+    return `<div class="lane"><div class="horse ${animate ? 'go' : ''}" data-pct="${pct}" style="left:calc(${animate ? (pointsAfter(p, qiDone - 1) / max * 100) : pct}% * .86)">
+      <span class="h">🏇</span><span class="q" style="background:${LANE[i]}">?</span><span class="p">${pts} p</span></div></div>`; }).join('')}</div>`;
+}
+function bar(){
+  return `<div class="bot"><button class="s" id="bk">◀</button><button id="nx">${step === 0 ? 'Start ▶' : step >= lastStep() ? 'Ferdig' : 'Neste ▶'}</button>
+    <span class="sp"></span><span>${step > 0 && step < lastStep() ? `Spørsmål ${Math.ceil(step / 2)} av ${Q.length}` : ''}</span>
+    <button class="s" id="fs">⛶</button><button class="s" id="all">Vis pall for alle</button></div>`;
+}
+function render(){
+  if (step === 0) {
+    app.innerHTML = `<div class="center"><h1>${esc(C.TITLE)}</h1><p>${R.length} deltagere · ${Q.length} spørsmål</p><p>Hvem er de tre hestene i tet? 🏇 Følg med!</p></div>${track(0)}${bar()}`;
+  } else if (step >= lastStep()) {
+    app.innerHTML = `<div class="center"><h1>🏁 Målgang!</h1><p>Hvem skjuler seg bak hestene?</p><div class="bot" style="justify-content:center"><button id="who">Avslør vinnerne 🎉</button></div></div>${track(Q.length)}${bar()}`;
+    document.getElementById('who').onclick = () => {
+      app.innerHTML = `<div id="podwrap"></div>${bar()}`;
+      showPodium(document.getElementById('podwrap'), R.map(r => ({ name: r.name, avatar: r.avatar, photo: r.photo, score: r.score, ts: r.ts })));
+      bind();
+    };
+  } else {
+    const qi = Math.ceil(step / 2) - 1, q = Q[qi], rev = step % 2 === 0, f = FAS[q.id] || {};
+    const cnt = (q.options || []).map(o => R.filter(r => r.answers[q.id] === o).length), n = Math.max(1, R.length), topN = Math.max(...cnt, 0);
+    const right = o => f.answer != null && o === f.answer;
+    app.innerHTML = `<div class="top ${rev ? 'rev' : ''}"><div class="qbox">
+      <div class="round">${esc(q.round || '')}${q.tip ? ' · tippespørsmål' : ''}</div>
+      <div class="qt">${qi + 1}. ${esc(q.text)}</div>
+      <div class="opts">${(q.options || []).map((o, k) => `<div class="opt ${right(o) ? 'right' : ''} ${q.tip && cnt[k] === topN && topN > 0 ? 'top' : ''}">
+        <div class="bar" style="width:${rev ? cnt[k] / n * 100 : 0}%"></div><div class="tx"><span>${esc(o)}</span><span class="n">${cnt[k]}</span></div></div>`).join('')}</div>
+      <div><span class="badge">${q.tip ? 'Flest stemmer uthevet – ingen poeng' : f.answer != null ? '✓ ' + esc(f.answer) : ''}</span></div>
+      </div>${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ''}</div>
+      ${track(rev ? qi + 1 : qi, rev)}${bar()}`;
+    if (rev) requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.horse').forEach(h => h.style.left = `calc(${h.dataset.pct}% * .86)`), 400));
+  }
+  bind();
+}
+function go(d){ step = Math.max(0, Math.min(lastStep(), step + d)); render(); }
+function bind(){
+  const b = id => document.getElementById(id);
+  if (b('nx')) b('nx').onclick = () => go(1);
+  if (b('bk')) b('bk').onclick = () => go(-1);
+  if (b('fs')) b('fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(e) {} };
+  if (b('all')) b('all').onclick = async () => {
+    b('all').textContent = 'Sender …';
+    try { const d = await api('action=setStatus&ended=1'); b('all').textContent = d.ended ? '✅ Pallen vises for alle' : 'Feil'; } catch(e) { b('all').textContent = 'Feil – prøv igjen'; }
+  };
+}
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+  if (e.key === 'f') document.getElementById('fs')?.click();
+});
+load();
+}
+</script>
+</body>
+</html>

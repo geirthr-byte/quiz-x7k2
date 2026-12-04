@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=20"></script>
-<script src="podium.js?v=20"></script>
-<script src="mirror.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="podium.js?v=21"></script>
+<script src="mirror.js?v=21"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -267,7 +267,7 @@ async function checkStatus(){
     }
     if (greeting) return false;
     if (d.closed && !d.ended) {
-      if (d.pres) { if (!presSeq || d.pres.seq > presSeq) { presSeq = d.pres.seq; closedShown = true; showMirror(app, d.pres, Q, st, C); } return false; }
+      if (d.pres) { if (!presSeq || d.pres.seq > presSeq) { presSeq = d.pres.seq; closedShown = true; showMirror(app, d.pres, Q, st, C); if (TO) { app.insertAdjacentHTML('beforeend', greetBtn()); bindGreet(); } } return false; }
       if (!closedShown || presSeq) { closedShown = true; presSeq = 0;
         app.innerHTML = `<div class="card center"><div class="big">📺</div><h2 style="margin:6px 0">Svarene er stengt</h2>
           <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med – resultatene kommer!</p>${greetBtn()}</div>`; bindGreet(); }
@@ -279,7 +279,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '20';
+const VERSION = '21';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

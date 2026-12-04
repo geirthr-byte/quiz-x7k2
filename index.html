@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
 <script src="config.js"></script>
+<script src="podium.js"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -129,9 +130,20 @@ async function submit(){
 function done(){
   app.innerHTML = `<div class="card center"><div class="big">${esc(st.avatar)}</div>
     <h2 style="margin:6px 0">Takk, ${esc(st.name)}!</h2>
-    <p>Svarene dine er sendt inn. Quizmasteren ser resultatene.</p></div>`;
+    <p>Svarene dine er sendt inn. Resultatene vises her automatisk når quizmasteren avslutter quizen.</p></div>`;
 }
-start();
+async function checkStatus(){
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
+    const d = await r.json();
+    if (d.ended) { clearInterval(poll); showPodium(app, d.results || []); return true; }
+  } catch(e) {}
+  return false;
+}
+let poll;
+app.innerHTML = '<div class="card center"><p>Laster …</p></div>';
+checkStatus().then(ended => { if (!ended) { start(); poll = setInterval(() => { if (st.done) checkStatus(); }, 15000); } });
 }
 </script>
 </body>

@@ -33,6 +33,7 @@ th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align
   <div class="card" style="flex:1;min-width:260px">
     <label>Admin-nøkkel<br><input id="key" type="password"></label>
     <button id="ld">Hent resultater</button>
+    <button id="end" style="background:#dc2626;color:#fff;display:none"></button>
     <p class="mut">Oppdateres automatisk hvert 10. sekund. <span id="st"></span></p>
   </div>
 </div>
@@ -58,7 +59,7 @@ async function load(){
     const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`);
     const d = await r.json();
     if (d.error) { st.textContent = 'Feil: ' + d.error; return; }
-    render(d.results);
+    render(d.results); setEnd(d.ended);
     st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
   } catch(e) { st.textContent = 'Kunne ikke hente (' + e.message + ')'; }
 }
@@ -81,6 +82,19 @@ function render(rows){
     <td class="mut">${esc(new Date(r.ts).toLocaleTimeString('no'))}</td></tr>`).join('')
     : '<tr><td class="mut">Ingen svar ennå.</td></tr>';
 }
+let ended = false;
+const endBtn = document.getElementById('end');
+function setEnd(v){ ended = !!v; endBtn.style.display = 'inline-block'; endBtn.textContent = ended ? 'Åpne quizen igjen' : 'Avslutt quiz og vis pall'; endBtn.style.background = ended ? '#16a34a' : '#dc2626'; }
+let armed = false;
+endBtn.onclick = async () => {
+  if (!ended && !armed) { armed = true; endBtn.textContent = 'Trykk igjen for å bekrefte'; setTimeout(() => { if (armed) { armed = false; setEnd(ended); } }, 4000); return; }
+  armed = false;
+  const key = keyEl.value.trim();
+  try {
+    const r = await fetch(`${C.API_URL}?action=setStatus&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}&ended=${ended ? 0 : 1}`);
+    const d = await r.json(); if (d.error) throw new Error(d.error); setEnd(d.ended);
+  } catch(e) { document.getElementById('st').textContent = 'Feil: ' + e.message; }
+};
 document.getElementById('ld').onclick = () => { load(); clearInterval(timer); timer = setInterval(load, 10000); };
 if (keyEl.value) document.getElementById('ld').click();
 }

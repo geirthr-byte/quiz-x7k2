@@ -24,7 +24,7 @@ window.QUIZ_QUESTIONS = [
   "id": "q17",
   "type": "choice",
   "round": "Oppvarming",
-  "text": "Hvilken kroppsdel er ferdig utviklet ved fødselen?",
+  "text": "Hvilken kroppsdel er ferdig vokst og utviklet ved fødselen?",
   "options": [
    "Hjernen",
    "Øynene",

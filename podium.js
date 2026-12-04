@@ -7,9 +7,9 @@ window.showPodium = function (app, results) {
   const fig = (p, cls, delay) => `<div class="pf ${cls}" style="--c:${col(p.name)};animation-delay:${delay}s">
     <div class="hd">${esc(p.avatar)}</div>
     <svg class="bd" viewBox="0 0 60 64" aria-hidden="true">
-      <g class="arm l"><rect x="6" y="6" width="22" height="7" rx="3.5"/></g>
-      <g class="arm r"><rect x="32" y="6" width="22" height="7" rx="3.5"/></g>
       <rect x="18" y="2" width="24" height="32" rx="10"/>
+      <g class="arm l"><rect x="-2" y="5" width="26" height="8" rx="4"/><circle cx="-2" cy="9" r="5" class="hand"/></g>
+      <g class="arm r"><rect x="36" y="5" width="26" height="8" rx="4"/><circle cx="62" cy="9" r="5" class="hand"/></g>
       <rect class="leg" x="20" y="30" width="8" height="30" rx="4"/>
       <rect class="leg" x="32" y="30" width="8" height="30" rx="4"/>
     </svg>
@@ -25,11 +25,11 @@ window.showPodium = function (app, results) {
     .block{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#fcbf49,#f77f00);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;box-shadow:inset 0 -8px 0 #0002}
     .col:nth-child(1) .block{background:linear-gradient(#e5e7eb,#9ca3af)}
     .col:nth-child(3) .block{background:linear-gradient(#e7a96b,#b45309)}
-    .md{font-size:30px}.pt{font-weight:800;color:#14213d;font-size:18px}
+    .md{font-size:26px;line-height:1.1}.pt{font-weight:800;color:#14213d;font-size:18px}
     .pf{display:flex;flex-direction:column;align-items:center;width:84px}
     .pf .hd{font-size:38px;line-height:1;margin-bottom:-6px;position:relative;z-index:1}
     .pf .bd{width:48px;height:52px;overflow:visible}
-    .pf .bd rect{fill:var(--c)}.pf .bd .leg{fill:#264653}
+    .pf .bd rect{fill:var(--c)}.pf .arm rect{fill:var(--c);filter:brightness(.8)}.pf .bd .hand{fill:#f5c9a8}.pf .bd .leg{fill:#264653}
     .pf .arm{transform-box:fill-box}
     .pf .arm.l{transform-origin:100% 50%}.pf .arm.r{transform-origin:0% 50%}
     .pf .nm{font-size:13px;font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -53,7 +53,7 @@ window.showPodium = function (app, results) {
     @media (prefers-reduced-motion:reduce){.jump,.clap,.jump .arm,.clap .arm{animation:none}}
   </style>
   <div class="pod"><h2>🏆 Resultater</h2><div>${r.length} deltagere</div>
-    <div class="stage">${place(1, 90, '🥈')}${place(0, 130, '🥇')}${place(2, 64, '🥉')}</div>
+    <div class="stage">${place(1, 105, '🥈')}${place(0, 140, '🥇')}${place(2, 82, '🥉')}</div>
     ${crowd.length ? `<div class="crowd">${crowd.map((p, i) => fig(p, 'clap', (i % 5) * 0.07)).join('')}</div>` : ''}
     <div class="list">${r.map((p, i) => `<div><b>${i + 1}.</b><span>${esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
   </div>`;

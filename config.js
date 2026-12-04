@@ -358,7 +358,7 @@ window.quizMashName = function () {
     const a = pick(), b = pick(); if (!a || !b || a === b) continue;
     const h = head(a), tl = tail(b).toLowerCase();
     if (isV(h[h.length - 1]) && isV(tl[0])) continue; // unngå vokalkrasj
-    const r = h + tl; if (['none', 'null'].includes(r.toLowerCase())) continue;
+    const r = h + tl; if (['none', 'null'].includes(r.toLowerCase()) || /geil|pikk|kuk|fitt|rass|tiss|dritt|hore|bæsj|puk/i.test(r)) continue;
     if (r.length < 4 || r.length > 11 || N.some(x => x.toLowerCase() === r.toLowerCase()) || /(.)\1\1/.test(r)) continue;
     return r[0].toUpperCase() + r.slice(1);
   }

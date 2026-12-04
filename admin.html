@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – admin</title>
-<script src="config.js?v=12"></script>
+<script src="config.js?v=13"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6;color:#14213d}
@@ -59,8 +59,7 @@ async function load(){
   try { localStorage.setItem('quiz_admin_key', key); } catch(e){}
   const st = document.getElementById('st');
   try {
-    const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`, { credentials:'omit' });
-    const d = await r.json();
+    const d = await quizApi(`action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`);
     if (d.error) { st.textContent = 'Feil: ' + d.error; return; }
     render(d.results); setEnd(d.ended); setClosed(d.closed);
     if (!/^✅|^❌/.test(st.textContent)) st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
@@ -106,8 +105,7 @@ async function toggle(){
   endBtn.disabled = true; st.textContent = 'Lagrer …';
   try {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(`${C.API_URL}?action=setStatus&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}&ended=${ended ? 0 : 1}`, { credentials:'omit', signal: ctl.signal });
-    const d = await r.json(); if (d.error) throw new Error(d.error);
+    const d = await quizApi(`action=setStatus&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}&ended=${ended ? 0 : 1}`); if (d.error) throw new Error(d.error);
     setEnd(d.ended); st.textContent = d.ended ? '✅ Quizen er avsluttet – pallen vises for deltagerne.' : '✅ Quizen er åpnet igjen.';
   } catch(e) { st.textContent = '❌ Klarte ikke å endre status (' + e.message + '). Prøv igjen.'; }
   endBtn.disabled = false;
@@ -115,7 +113,7 @@ async function toggle(){
 document.getElementById('tb').addEventListener('click', async e => {
   const b = e.target.closest('.hp'); if (!b) return;
   b.textContent = 'Fjerner …'; b.disabled = true;
-  try { await fetch(`${C.API_URL}?action=hidePhoto&row=${encodeURIComponent(b.dataset.row)}&key=${encodeURIComponent(keyEl.value.trim())}`, { credentials:'omit' }); load(); }
+  try { await quizApi(`action=hidePhoto&row=${encodeURIComponent(b.dataset.row)}&key=${encodeURIComponent(keyEl.value.trim())}`); load(); }
   catch(err) { b.textContent = 'Feil'; }
 });
 document.getElementById('rst').onclick = () => {
@@ -128,8 +126,7 @@ document.getElementById('rst').onclick = () => {
   box.querySelector('#ryes').onclick = async () => {
     const st = document.getElementById('st'); box.remove(); st.textContent = 'Sletter …';
     try {
-      const r = await fetch(`${C.API_URL}?action=reset&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(keyEl.value.trim())}`, { credentials:'omit' });
-      const d = await r.json(); if (d.error) throw new Error(d.error);
+      const d = await quizApi(`action=reset&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(keyEl.value.trim())}`); if (d.error) throw new Error(d.error);
       st.textContent = `✅ ${d.deleted} svar slettet. Quizen er åpen igjen.`; load();
     } catch(e) { st.textContent = '❌ Klarte ikke å slette (' + e.message + ').'; }
   };
@@ -140,8 +137,7 @@ function setClosed(v){ closed = !!v; clsBtn.textContent = closed ? '🔓 Åpne f
 clsBtn.onclick = async () => {
   const st = document.getElementById('st'); st.textContent = 'Lagrer …';
   try {
-    const r = await fetch(`${C.API_URL}?action=setClosed&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(keyEl.value.trim())}&closed=${closed ? 0 : 1}`, { credentials:'omit' });
-    const d = await r.json(); if (d.error) throw new Error(d.error);
+    const d = await quizApi(`action=setClosed&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(keyEl.value.trim())}&closed=${closed ? 0 : 1}`); if (d.error) throw new Error(d.error);
     setClosed(d.closed); st.textContent = d.closed ? '✅ Stengt for nye svar. Deltagerne ser «følg med på skjermen».' : '✅ Åpnet for svar igjen.';
   } catch(e) { st.textContent = '❌ ' + e.message; }
 };

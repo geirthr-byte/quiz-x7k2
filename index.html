@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=12"></script>
-<script src="podium.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="podium.js?v=13"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -141,9 +141,7 @@ function question(){
 async function submit(){
   app.innerHTML = `<div class="card center"><p>Sender inn …</p></div>`;
   try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
-    const d = await r.json();
+    const d = await quizApi('action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { tries: 3 });
     if (d.ended || d.closed) {
       st.done = true; save(); if (d.ended) clearInterval(poll);
       app.innerHTML = `<div class="card center"><div class="big">⏰</div><h2 style="margin:6px 0">Du var for sen!</h2>
@@ -153,20 +151,27 @@ async function submit(){
       return;
     }
   } catch(e) {}
-  const payload = { action:'submit', quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, photo: okPhoto(st.photo) ? st.photo : '', answers:st.answers, ts:new Date().toISOString() };
+  if (!st.sid) { st.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); save(); }
+  const payload = { action:'submit', id: st.sid, quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, photo: okPhoto(st.photo) ? st.photo : '', answers:st.answers, ts:new Date().toISOString() };
   const body = JSON.stringify(payload);
-  // Skjema-POST til skjult iframe: fungerer i alle nettlesere, også Safari/Chrome på iPhone
-  const sent = await new Promise(res => {
+  // Skjema-POST til skjult iframe (fungerer i alle nettlesere), deretter bekreftelse fra serveren.
+  const post = () => new Promise(res => {
     const name = 'sink' + Date.now();
     const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
     const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
     const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
     document.body.append(f, fm);
-    const t = setTimeout(() => res(true), 10000);
-    f.onload = () => { clearTimeout(t); res(true); };
+    const fin = () => { clearTimeout(t); res(); setTimeout(() => { f.remove(); fm.remove(); }, 20000); };
+    const t = setTimeout(fin, 7000);
+    f.onload = fin;
     fm.submit();
   });
-  if (sent) { st.done = true; save(); done(); }
+  let ok = false;
+  for (let i = 0; i < 3 && !ok; i++) {
+    await post();
+    try { ok = !!(await quizApi('action=has&id=' + encodeURIComponent(st.sid), { tries: 4 })).has; } catch(e) {}
+  }
+  if (ok) { st.done = true; save(); done(); }
   else {
     app.innerHTML = `<div class="card center"><p>Kunne ikke sende. Sjekk nettet.</p><button class="main" id="rt">Prøv igjen</button></div>`;
     document.getElementById('rt').onclick = submit;
@@ -180,9 +185,7 @@ function done(){
 }
 async function checkStatus(){
   try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
-    const d = await r.json();
+    const d = await quizApi('action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { tries: 3 });
     if (d.round) {
       if (st.round && st.round !== d.round) { st = { name: st.name, avatar: st.avatar, photo: st.photo, i: 0, answers: {}, round: d.round }; save(); if (!d.ended) { shown = false; start(); } }
       else if (!st.round) { st.round = d.round; save(); }
@@ -196,7 +199,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false;
-const VERSION = '12';
+const VERSION = '13';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

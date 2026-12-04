@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=12"></script>
-<script src="podium.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="podium.js?v=13"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -68,17 +68,7 @@ const LANE = ['#e63946', '#3a86ff', '#ffbe0b'];
 let key = ''; try { key = localStorage.getItem('quiz_admin_key') || ''; } catch(e) {}
 let R = [], FAS = {}, lanes = [], step = 0, slides = [], note = '', sentAll = false;
 const graded = Q.filter(q => !q.tip), tips = Q.filter(q => q.tip);
-async function api(qs, tries = 3){
-  let err;
-  for (let i = 0; i < tries; i++) {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
-    try {
-      const r = await fetch(C.API_URL + '?' + qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key) + '&t=' + Date.now(), { credentials:'omit', cache:'no-store', signal: ctl.signal });
-      clearTimeout(t); return await r.json();
-    } catch(e) { clearTimeout(t); err = e.name === 'AbortError' ? new Error('tidsavbrudd') : e; }
-  }
-  throw err;
-}
+const api = qs => quizApi(qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key));
 function askKey(msg){
   app.innerHTML = `<div class="center"><h1>📺 Presenter svar</h1><p>${esc(msg || 'Skriv admin-nøkkelen')}</p><input id="k" type="password"><div class="bot" style="justify-content:center"><button id="ok">Start</button></div></div>`;
   document.getElementById('ok').onclick = () => { key = document.getElementById('k').value.trim(); try { localStorage.setItem('quiz_admin_key', key); } catch(e) {} load(); };

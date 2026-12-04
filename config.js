@@ -227,3 +227,21 @@ window.QUIZ_AVATARS = [
   ["🐙", "Åtte-Armer"], ["🦄", "Enhjørning"], ["🐢", "Turbo Skilpadde"], ["🦁", "Løvehjerte"],
   ["🐸", "Hoppe Frosk"], ["🐳", "Store Hval"], ["🦔", "Pigg Svin"], ["🐝", "Travel Bie"],
 ];
+
+// Robust API-kall: starter et nytt forsøk hvis et kall henger, og bruker det første som svarer.
+window.quizApi = function (qs, o) {
+  o = o || {}; const tries = o.tries || 5, hedge = o.hedge || 3500, timeout = o.timeout || 12000;
+  return new Promise((res, rej) => {
+    let done = false, started = 0, failed = 0; const ctls = [];
+    const start = () => {
+      if (done || started >= tries) return; started++;
+      const c = new AbortController(); ctls.push(c);
+      const kill = setTimeout(() => c.abort(), timeout);
+      fetch(window.QUIZ_CONFIG.API_URL + '?' + qs + '&t=' + Date.now() + '_' + started, { credentials: 'omit', cache: 'no-store', signal: c.signal })
+        .then(r => r.json())
+        .then(d => { clearTimeout(kill); if (done) return; done = true; clearInterval(iv); ctls.forEach(x => { if (x !== c) x.abort(); }); res(d); })
+        .catch(() => { clearTimeout(kill); if (done) return; failed++; if (failed >= tries) { done = true; clearInterval(iv); rej(new Error('tidsavbrudd')); } else start(); });
+    };
+    const iv = setInterval(start, hedge); start();
+  });
+};

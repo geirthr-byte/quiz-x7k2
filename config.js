@@ -3,6 +3,7 @@ window.QUIZ_CONFIG = {
   TITLE: "Dåpsquiz – Hvor godt kjenner du Jakob?",
   QUIZ_ID: "jakob1",
   GREET_TO: "Jakob",
+  ALLOW_TEST: true, // testmodus via ?test=1 i adressen. Sett til false før selve dagen.
 };
 // type: choice | number | text. tip:true = tippespørsmål uten fasit. Fasit ligger i Code.gs.
 window.QUIZ_QUESTIONS = [

@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=30"></script>
-<script src="podium.js?v=30"></script>
-<script src="mirror.js?v=30"></script>
+<script src="config.js?v=31"></script>
+<script src="podium.js?v=31"></script>
+<script src="mirror.js?v=31"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -56,8 +56,14 @@ document.getElementById('title').textContent = C.TITLE;
 document.title = C.TITLE;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st = { name: '', avatar: '', i: 0, answers: {} };
-try { const s = JSON.parse(localStorage.getItem('quiz_'+C.QUIZ_ID)); if (s) st = s; } catch(e){}
-const save = () => { try { localStorage.setItem('quiz_'+C.QUIZ_ID, JSON.stringify(st)); } catch(e){} };
+// Testmodus: ?test=1, ?test2 eller ?=test3 i adressen gir en egen «deltager» per verdi, og man kan svare flere ganger.
+let TEST = '';
+if (C.ALLOW_TEST) { try { const p = new URLSearchParams(location.search); const k = [...p.keys()].find(x => /^test/i.test(x));
+  TEST = p.get('test') != null ? 'test' + p.get('test') : k ? k : /^test/i.test(p.get('') || '') ? p.get('') : ''; TEST = TEST.replace(/[^a-z0-9]/gi, '').slice(0, 20); } catch(e) {} }
+const KEY = 'quiz_' + C.QUIZ_ID + (TEST ? '_' + TEST : '');
+if (TEST) document.getElementById('title').insertAdjacentHTML('afterend', '<div style="text-align:center;margin:-10px 0 12px"><span style="background:#fca311;color:#14213d;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px">🧪 Testmodus (' + esc(TEST) + ')</span></div>');
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = s; } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
 
 function toAvatar(file){
   return new Promise((res, rej) => {
@@ -265,8 +271,9 @@ function greetForm(){
 function done(){
   app.innerHTML = `<div class="card center">${okPhoto(st.photo)?`<img class="photo-big" src="${st.photo}" alt="">`:`<div class="big">${esc(st.avatar)}</div>`}
     <h2 style="margin:6px 0">Takk, ${esc(st.name)}!</h2>
-    <p>Svarene dine er sendt inn. Resultatene vises her automatisk når quizmasteren avslutter quizen.</p>${TO?`<p style="margin-bottom:0">Mens du venter:</p>`:''}${greetBtn()}</div>`;
+    <p>Svarene dine er sendt inn. Resultatene vises her automatisk når quizmasteren avslutter quizen.</p>${TO?`<p style="margin-bottom:0">Mens du venter:</p>`:''}${greetBtn()}${TEST?'<button class="main sec" id="again" style="margin-top:10px">🧪 Svar en gang til</button>':''}</div>`;
   bindGreet();
+  const ag = document.getElementById('again'); if (ag) ag.onclick = () => { st = { name: '', avatar: '', photo: '', i: 0, answers: {}, round: st.round }; save(); start(); };
 }
 async function checkStatus(){
   try {
@@ -289,7 +296,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '30';
+const VERSION = '31';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

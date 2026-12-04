@@ -105,6 +105,18 @@ window.QUIZ_QUESTIONS = [
   ]
  },
  {
+  "id": "q28",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvem av gjestene har bursdag i dag?",
+  "options": [
+   "Oddvar",
+   "Thomas",
+   "Turid",
+   "Jenny"
+  ]
+ },
+ {
   "id": "q24",
   "type": "choice",
   "round": "Runde 1 – Jakob-fakta",

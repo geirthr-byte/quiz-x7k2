@@ -16,14 +16,19 @@ window.showPodium = function (app, results) {
       <rect class="leg" x="32" y="30" width="8" height="30" rx="4"/>
     </svg>
     <div class="nm">${esc(p.name)}</div></div>`;
-  const place = (i, h, medal) => r[i] ? `<div class="col">${fig(r[i], 'jump', i * 0.15)}
-    <div class="block" style="height:${h}px"><span class="md">${medal}</span><span class="pt">${esc(r[i].score)} p</span></div></div>` : `<div class="col"></div>`;
-  const crowd = r.slice(3);
+  // Delt plassering: lik poengsum deler pallplass, og ingen plasser utgår (1, 1, 2, 3 …)
+  const scores = [...new Set(r.map(p => p.score))];
+  const rank = p => scores.indexOf(p.score) + 1;
+  const groups = [0, 1, 2].map(i => r.filter(p => rank(p) === i + 1));
+  const place = (i, h, medal) => groups[i].length ? `<div class="col"><div class="grp">${groups[i].slice(0, 6).map((p, k) => fig(p, 'jump' + (groups[i].length > 1 ? ' sm' : ''), i * 0.15 + k * 0.1)).join('')}</div>
+    ${groups[i].length > 6 ? `<div class="more">+${groups[i].length - 6} til</div>` : ''}
+    <div class="block" style="height:${h}px"><span class="md">${medal}</span><span class="pt">${esc(groups[i][0].score)} p</span>${groups[i].length > 1 ? `<span class="sh">delt</span>` : ''}</div></div>` : `<div class="col"></div>`;
+  const crowd = r.filter(p => rank(p) > 3);
   app.innerHTML = `<style>
     .pod{position:relative;text-align:center;color:#fff}
     .pod h2{font-size:30px;margin:0 0 4px}
     .stage{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:16px}
-    .col{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center}
+    .col{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center}
     .block{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#fcbf49,#f77f00);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;box-shadow:inset 0 -8px 0 #0002}
     .col:nth-child(1) .block{background:linear-gradient(#e5e7eb,#9ca3af)}
     .col:nth-child(3) .block{background:linear-gradient(#e7a96b,#b45309)}
@@ -36,6 +41,9 @@ window.showPodium = function (app, results) {
     .pf .arm{transform-box:fill-box}
     .pf .arm.l{transform-origin:100% 50%}.pf .arm.r{transform-origin:0% 50%}
     .pf .nm{font-size:13px;font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .grp{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+    .pf.sm{width:58px}.pf.sm .hd{font-size:27px}.pf.sm .hd .phd{width:34px;height:34px}.pf.sm .bd{width:34px;height:37px}.pf.sm .nm{font-size:11px;max-width:58px}
+    .more{font-size:12px;opacity:.8}.sh{font-size:11px;font-weight:700;color:#14213d;opacity:.7}
     .jump{animation:jump .9s ease-in-out infinite}
     .jump .arm.l{transform:rotate(55deg)}.jump .arm.r{transform:rotate(-55deg)}
     .jump .arm{animation:wave .45s ease-in-out infinite alternate}
@@ -58,7 +66,7 @@ window.showPodium = function (app, results) {
   <div class="pod"><h2>🏆 Resultater</h2><div>${r.length} deltagere</div>
     <div class="stage">${place(1, 105, '🥈')}${place(0, 140, '🥇')}${place(2, 82, '🥉')}</div>
     ${crowd.length ? `<div class="crowd">${crowd.map((p, i) => fig(p, 'clap', (i % 5) * 0.07)).join('')}</div>` : ''}
-    <div class="list">${r.map((p, i) => `<div><b>${i + 1}.</b><span>${okP(p.photo)?`<img src="${p.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">`:esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
+    <div class="list">${r.map((p, i) => `<div><b>${rank(p)}.</b><span>${okP(p.photo)?`<img src="${p.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">`:esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
   </div>`;
   // Konfetti
   const cv = document.createElement('canvas'); cv.id = 'cf'; document.body.appendChild(cv);

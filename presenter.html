@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=15"></script>
-<script src="podium.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="podium.js?v=16"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -86,7 +86,10 @@ async function load(){
     sentAll = !!d.ended;
     R = d.results; FAS = d.fasit || {};
     const ranked = [...R].sort((a, b) => b.score - a.score || String(a.ts).localeCompare(String(b.ts)));
-    lanes = ranked.slice(0, 3).map(p => ({ p, s: Math.random() })).sort((a, b) => a.s - b.s).map(x => x.p);
+    // én hest per pallplass (delt plass = én hest merket ×antall), tilfeldig banefordeling
+    const sc = [...new Set(ranked.map(p => p.score))].slice(0, 3);
+    lanes = sc.map(v => { const g = ranked.filter(p => p.score === v); return Object.assign({}, g[0], { n: g.length }); })
+      .map(p => ({ p, s: Math.random() })).sort((a, b) => a.s - b.s).map(x => x.p);
     slides = [{ t: 'intro' }];
     if (tips.length) slides.push({ t: 'tips' });
     graded.forEach((q, i) => slides.push({ t: 'q', q, i, rev: false }, { t: 'q', q, i, rev: true }));
@@ -106,7 +109,7 @@ function track(n, animate){
   return `<div class="track"><div class="finish"></div>${lanes.map((p, i) => {
     const pts = pointsAfter(p, n), pct = pts / max * 100, from = animate ? pointsAfter(p, n - 1) / max * 100 : pct;
     return `<div class="lane"><div class="horse ${animate && pct > from ? 'go' : ''}" data-pct="${pct}" style="left:calc(${from}% * .86)">
-      <span class="h">🏇</span><span class="q" style="background:${LANE[i]}">?</span><span class="p">${pts} p</span></div></div>`; }).join('')}</div>`;
+      <span class="h">🏇</span><span class="q" style="background:${LANE[i]}">?</span>${p.n > 1 ? `<span class="p">×${p.n}</span>` : ''}<span class="p">${pts} p</span></div></div>`; }).join('')}</div>`;
 }
 function bar(){
   const s = slides[step], last = step >= slides.length - 1;
@@ -140,7 +143,7 @@ async function reveal(){
 function render(){
   const s = slides[step];
   if (s.t === 'intro') {
-    app.innerHTML = `<div class="center"><h1>${esc(C.TITLE)}</h1><p>${R.length} deltagere · ${Q.length} spørsmål</p><p>Hvem er de tre hestene i tet? 🏇 Følg med!</p></div>${track(0)}${bar()}`;
+    app.innerHTML = `<div class="center"><h1>${esc(C.TITLE)}</h1><p>${R.length} deltagere · ${Q.length} spørsmål</p><p>Hvem skjuler seg bak hestene i tet? 🏇 Følg med!</p></div>${track(0)}${bar()}`;
   } else if (s.t === 'tips') {
     app.innerHTML = tipsSlide() + track(0) + bar();
   } else if (s.t === 'final') {

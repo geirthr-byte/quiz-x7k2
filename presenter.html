@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=21"></script>
-<script src="podium.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="podium.js?v=22"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -39,6 +39,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:clamp(
 @keyframes gallop{to{transform:scaleX(-1) translateY(-8px) rotate(-6deg)}}
 .horse .q{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#14213d;border:3px solid #fff;font-size:.95em}
 .horse .p{font-weight:800;font-size:.85em;background:#0006;padding:.1em .45em;border-radius:8px}
+.fnote{margin-top:.4em;font-style:italic;opacity:.9;font-size:.9em}
 .bot{flex:0 0 auto;display:flex;align-items:center;gap:.6em;margin-top:.8vh;font-size:.8em;color:#ffffffb0}
 .bot button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.55em 1.1em;min-height:44px;background:var(--acc);color:#14213d;cursor:pointer}
 .bot button.s{background:#ffffff22;color:#fff}
@@ -156,7 +157,7 @@ function payload(){
     return { id: q.id, k: top > 0 ? cnt.indexOf(top) : -1, pct: R.length ? Math.round(top / R.length * 100) : 0, tie: cnt.filter(c => c === top).length > 1 }; }); }
   else if (s.t === 'final') o.h = h(graded.length);
   else { o.id = s.q.id; o.i = s.i; o.rev = s.rev; o.h = h(s.rev ? s.i + 1 : s.i);
-    if (s.rev) { o.cnt = (s.q.options || []).map(x => R.filter(r => r.answers[s.q.id] === x).length); o.ans = (FAS[s.q.id] || {}).answer; } }
+    if (s.rev) { o.cnt = (s.q.options || []).map(x => R.filter(r => r.answers[s.q.id] === x).length); o.ans = (FAS[s.q.id] || {}).answer; o.note = (FAS[s.q.id] || {}).note || ''; } }
   return o;
 }
 function render(){
@@ -178,7 +179,7 @@ function render(){
       <div class="qt">${s.i + 1}. ${esc(q.text)}</div>
       <div class="opts">${(q.options || []).map((o, k) => `<div class="opt ${right(o) ? 'right' : ''}">
         <div class="bar" style="width:${rev ? cnt[k] / n * 100 : 0}%"></div><div class="tx"><span>${esc(o)}</span><span class="n">${cnt[k]}</span></div></div>`).join('')}</div>
-      <div><span class="badge">${f.answer != null ? '✓ ' + esc(f.answer) : ''}</span></div>
+      <div><span class="badge">${f.answer != null ? '✓ ' + esc(f.answer) : ''}</span>${rev && f.note ? `<div class="fnote">${esc(f.note)}</div>` : ''}</div>
       </div>${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ''}</div>
       ${track(rev ? s.i + 1 : s.i, rev)}${bar()}`;
     if (rev) requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.horse').forEach(h => h.style.left = `calc(${h.dataset.pct}% * .86)`), 400));

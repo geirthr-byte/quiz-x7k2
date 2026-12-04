@@ -11,12 +11,108 @@ window.QUIZ_QUESTIONS = [
   "type": "choice",
   "round": "Oppvarming",
   "text": "Hvem er dette?",
-  "image": "img/q16.jpg",
   "options": [
    "Jakob",
    "Tobias",
    "Elise",
    "Theodor"
+  ],
+  "image": "img/q16.jpg"
+ },
+ {
+  "id": "q17",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvilken kroppsdel er ferdig utviklet ved fødselen?",
+  "options": [
+   "Hjernen",
+   "Øynene",
+   "Ørene",
+   "Ingen av dem"
+  ]
+ },
+ {
+  "id": "q18",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvilket dyr har omtrent like lang graviditet som mennesker?",
+  "options": [
+   "Hund",
+   "Katt",
+   "Sjimpanse",
+   "Elefant"
+  ]
+ },
+ {
+  "id": "q19",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvor gammel er et barn vanligvis når det begynner å miste sine første melketenner?",
+  "options": [
+   "3 år",
+   "5 år",
+   "6 år",
+   "9 år"
+  ]
+ },
+ {
+  "id": "q20",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvor mange barn ble født i Norge i 2025?",
+  "options": [
+   "38 000",
+   "46 000",
+   "55 000",
+   "72 000"
+  ]
+ },
+ {
+  "id": "q21",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hva er den vanligste fødselsvekten hos nyfødte i Norge omtrent?",
+  "options": [
+   "2 500 gram",
+   "3 000 gram",
+   "3 500 gram",
+   "4 500 gram"
+  ]
+ },
+ {
+  "id": "q22",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvem av gjestene har et navn med betydningen «Vakker som Tor»?",
+  "options": [
+   "Tor",
+   "Theodor",
+   "Turid",
+   "Anja"
+  ]
+ },
+ {
+  "id": "q23",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "I hvilken av disse månedene fødes det flest barn i Norge nå for tiden?",
+  "options": [
+   "Januar",
+   "Mars",
+   "Juli",
+   "September"
+  ]
+ },
+ {
+  "id": "q24",
+  "type": "choice",
+  "round": "Runde 1 – Jakob-fakta",
+  "text": "Hva betyr navnet Jakob?",
+  "options": [
+   "Han som holder i sælen",
+   "Han som holder i hælen",
+   "Han som holder i tælen",
+   "Den utvalgte"
   ]
  },
  {
@@ -40,7 +136,7 @@ window.QUIZ_QUESTIONS = [
    "3 250 gram",
    "3 580 gram",
    "3 886 gram",
-   "5 800 gram – nesten mer enn Bestefar"
+   "5 800 gram – nesten mer enn Bestefar!"
   ]
  },
  {
@@ -62,6 +158,7 @@ window.QUIZ_QUESTIONS = [
   "text": "Hvilken dato ble Jakob født?",
   "options": [
    "14. juli",
+   "15. juni",
    "15. juli",
    "16. juli"
   ]
@@ -74,61 +171,14 @@ window.QUIZ_QUESTIONS = [
   "options": [
    "Bestemor",
    "Tante Anja",
-   "Kongen"
-  ]
- },
- {
-  "id": "q6",
-  "type": "choice",
-  "round": "Runde 2 – Jakobs personlighet",
-  "text": "Hva beskriver Jakob best?",
-  "options": [
-   "En alvorlig liten filosof",
-   "En skikkelig grinebiter",
-   "En blid gutt som smiler til det meste",
-   "En mellomleder med store forventninger"
-  ]
- },
- {
-  "id": "q7",
-  "type": "choice",
-  "round": "Runde 2 – Jakobs personlighet",
-  "text": "Hva er Jakobs favorittaktivitet?",
-  "options": [
-   "Babygymmen",
-   "Se på søsknene",
-   "Die",
-   "Våkennetter"
-  ]
- },
- {
-  "id": "q8",
-  "type": "choice",
-  "round": "Runde 2 – Jakobs personlighet",
-  "text": "Hva er mest sannsynlig å få Jakob til å smile?",
-  "options": [
-   "Et morsomt ansikt",
-   "En kjent stemme",
-   "Oppmerksomhet fra familien",
-   "Alt ovennevnte – han er lett å bestikke"
-  ]
- },
- {
-  "id": "q9",
-  "type": "choice",
-  "round": "Runde 2 – Jakobs personlighet",
-  "text": "Hva er Jakobs største styrke så langt?",
-  "options": [
-   "Eksepsjonell blidhet",
-   "Imponerende matlyst",
-   "Evnen til å sjarmere alle",
-   "Å få hele familien til å tilpasse seg hans timeplan"
+   "Kongen",
+   "Dronningen"
   ]
  },
  {
   "id": "q10",
   "type": "choice",
-  "round": "Runde 3 – Babyeksamen",
+  "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange bein har en nyfødt baby omtrent?",
   "options": [
    "206",
@@ -138,9 +188,21 @@ window.QUIZ_QUESTIONS = [
   ]
  },
  {
+  "id": "q25",
+  "type": "choice",
+  "round": "Runde 2 – Babyeksamen",
+  "text": "Hvor mange ganger raskere slår hjertet til en baby enn hjertet til en voksen omtrent?",
+  "options": [
+   "Like raskt",
+   "Halvparten så raskt",
+   "2 ganger",
+   "4 ganger"
+  ]
+ },
+ {
   "id": "q11",
   "type": "choice",
-  "round": "Runde 3 – Babyeksamen",
+  "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange bleier bruker en baby i snitt det første leveåret?",
   "options": [
    "500",
@@ -152,7 +214,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q12",
   "type": "choice",
-  "round": "Runde 3 – Babyeksamen",
+  "round": "Runde 2 – Babyeksamen",
   "text": "Hvor mange timer søvn trenger en baby på 4–5 måneder vanligvis i døgnet?",
   "options": [
    "8–10 timer",
@@ -162,9 +224,21 @@ window.QUIZ_QUESTIONS = [
   ]
  },
  {
+  "id": "q26",
+  "type": "choice",
+  "round": "Runde 2 – Babyeksamen",
+  "text": "Hva er den vanligste øyenfargen hos nyfødte i Europa?",
+  "options": [
+   "Blå/grå",
+   "Brun",
+   "Grønn",
+   "Rød"
+  ]
+ },
+ {
   "id": "q13",
   "type": "choice",
-  "round": "Runde 4 – Fremtiden til Jakob",
+  "round": "Runde 3 – Fremtiden til Jakob",
   "text": "Hva blir Jakobs første ord?",
   "options": [
    "Mamma",
@@ -184,7 +258,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q14",
   "type": "choice",
-  "round": "Runde 4 – Fremtiden til Jakob",
+  "round": "Runde 3 – Fremtiden til Jakob",
   "text": "Hvem kommer Jakob til å bli mest lik når han vokser opp?",
   "options": [
    "Mamma",
@@ -204,7 +278,7 @@ window.QUIZ_QUESTIONS = [
  {
   "id": "q15",
   "type": "choice",
-  "round": "Runde 4 – Fremtiden til Jakob",
+  "round": "Runde 3 – Fremtiden til Jakob",
   "text": "Hva er mest sannsynlig at Jakob kommer til å gjøre når han blir tenåring?",
   "options": [
    "Rydde rommet frivillig",
@@ -219,6 +293,26 @@ window.QUIZ_QUESTIONS = [
    "han trener jo på det allerede.",
    "start sparingen nå.",
    "det virker jo i dag, så hvorfor slutte?"
+  ]
+ },
+ {
+  "id": "q27",
+  "type": "choice",
+  "round": "Runde 3 – Fremtiden til Jakob",
+  "text": "Hvilken idrett begynner Jakob med først?",
+  "options": [
+   "Golf – Foooooooore!",
+   "Fotball – Heia Kråkerøy!",
+   "Karate – Wax on, wax off.",
+   "Sjakk – Checkmate!"
+  ],
+  "tip": true,
+  "lead": "Første idrett blir",
+  "quips": [
+   "bestill tee-time til 2040.",
+   "Kråkerøy kan bare glede seg.",
+   "foreldrene bør øve på blokkeringer.",
+   "Magnus Carlsen bør se seg over skulderen."
   ]
  }
 ];

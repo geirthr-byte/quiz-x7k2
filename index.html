@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=29"></script>
-<script src="podium.js?v=29"></script>
-<script src="mirror.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="podium.js?v=30"></script>
+<script src="mirror.js?v=30"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -149,11 +149,12 @@ function funText(el, list){
   const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); i = (i + 1) % list.length; el.textContent = list[i] + ' …'; }, 2000);
   return () => clearInterval(iv);
 }
-const WAIT_ANSWERS = ['Vurderer trynefaktor', 'Sjekker dopingtest', 'Leser ansiktsuttrykk', 'Retter feil svar', 'Riktig så langt: 0'];
+const WAIT_ANSWERS = ['Vurderer trynefaktor', 'Sjekker dopingtest', 'Leser ansiktsuttrykk', 'Retter feil svar', 'Riktig så langt: 0', 'Måler fettprosent', 'Tar imot bestikkelse', 'Utfører tarmskylling', 'Skifter olje'];
+const shuffled = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const WAIT_GREET = ['Hvitvasker', 'Fjerner obskøne ord', 'Retter skrivefeil', 'Retusjerer bildet', 'Forkaster teksten', 'Fjerner ironi', 'Fjerner dobbelthaker', 'Sensurerer', 'Publiserer på TikTok', 'Lager meme', 'Tagger kjendiser', 'Siste justering', 'Strammer muttere'];
 async function submit(){
   app.innerHTML = `<div class="card center"><div class="big">⏳</div><p id="wt" style="font-size:19px;font-weight:600;min-height:1.5em"></p></div>`;
-  funText(document.getElementById('wt'), WAIT_ANSWERS);
+  funText(document.getElementById('wt'), shuffled(WAIT_ANSWERS));
   try {
     const d = await quizApi('action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { tries: 3 });
     if (d.ended || d.closed) {
@@ -245,7 +246,7 @@ function greetForm(){
     const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     const body = JSON.stringify({ action:'greet', id, quizId:C.QUIZ_ID, name, text, photo: gPhoto });
     const keep = { text, name };
-    app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = true); er.style.color = '#6b7280'; er.style.fontSize = '17px'; er.style.fontWeight = '600'; const stopFun = funText(er, WAIT_GREET.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
+    app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = true); er.style.color = '#6b7280'; er.style.fontSize = '17px'; er.style.fontWeight = '600'; const stopFun = funText(er, shuffled(WAIT_GREET));
     let ok = false;
     for (let i = 0; i < 3 && !ok; i++) {
       await formPost(body);
@@ -288,7 +289,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '29';
+const VERSION = '30';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

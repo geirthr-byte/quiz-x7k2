@@ -171,7 +171,14 @@ window.QUIZ_QUESTIONS = [
    "Tobias",
    "«Mer!»"
   ],
-  "tip": true
+  "tip": true,
+  "lead": "Jakobs første ord blir",
+  "quips": [
+   "trygt valg – hun har tross alt gjort mesteparten av jobben.",
+   "mamma later som det går helt fint.",
+   "noen har tydeligvis drevet valgkamp.",
+   "matlysten er det ingen som tviler på."
+  ]
  },
  {
   "id": "q14",
@@ -184,7 +191,14 @@ window.QUIZ_QUESTIONS = [
    "En god blanding",
    "Seg selv – med foreldrenes verste egenskaper"
   ],
-  "tip": true
+  "tip": true,
+  "lead": "Han kommer til å ligne mest på",
+  "quips": [
+   "gratulerer, Jakob!",
+   "det går nok bra likevel.",
+   "diplomatisk svart – ingen ble fornærmet.",
+   "lykke til, mamma og pappa!"
+  ]
  },
  {
   "id": "q15",
@@ -197,7 +211,14 @@ window.QUIZ_QUESTIONS = [
    "Spørre om penger",
    "Fortsatt smile seg ut av alle problemer"
   ],
-  "tip": true
+  "tip": true,
+  "lead": "Som tenåring kommer han til å",
+  "quips": [
+   "optimismen i dette selskapet er rørende.",
+   "han trener jo på det allerede.",
+   "start sparingen nå.",
+   "det virker jo i dag, så hvorfor slutte?"
+  ]
  }
 ];
 

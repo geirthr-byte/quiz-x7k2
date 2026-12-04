@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=11"></script>
-<script src="podium.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="podium.js?v=12"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -48,6 +48,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:clamp(
 .center input{font-size:18px;padding:.5em;border-radius:10px;border:0}
 .rot{display:none}
 @media (orientation:portrait) and (max-width:700px){.rot{display:flex;position:fixed;inset:0;background:var(--bg);z-index:5;align-items:center;justify-content:center;text-align:center;padding:2em;font-size:20px}}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7em}
+.tip{background:var(--card);border-radius:16px;padding:.7em .9em;border-top:5px solid var(--acc)}
+.tip .tq{font-size:.8em;opacity:.8}.tip .ta{font-size:1.35em;font-weight:800;line-height:1.15;margin:.15em 0}
+.tip .tp{color:var(--acc);font-weight:700;font-size:.85em}.tip .tc{font-style:italic;margin-top:.3em;font-size:.9em}
 #podwrap{flex:1;overflow:auto;max-width:720px;margin:0 auto;width:100%}
 @media (prefers-reduced-motion:reduce){.horse{transition:none}.horse.go .h{animation:none}}
 </style>
@@ -60,12 +64,21 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:clamp(
 const C = window.QUIZ_CONFIG, Q = window.QUIZ_QUESTIONS;
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LANE = ['#e63946', '#3a86ff', '#ffbe0b'], LBL = ['A', 'B', 'C'];
+const LANE = ['#e63946', '#3a86ff', '#ffbe0b'];
 let key = ''; try { key = localStorage.getItem('quiz_admin_key') || ''; } catch(e) {}
-let R = [], FAS = {}, top3 = [], lanes = [], step = 0;
-const graded = Q.filter(q => !q.tip);
-const api = async qs => { const r = await fetch(C.API_URL + '?' + qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key), { credentials:'omit' }); return r.json(); };
-
+let R = [], FAS = {}, lanes = [], step = 0, slides = [], note = '', sentAll = false;
+const graded = Q.filter(q => !q.tip), tips = Q.filter(q => q.tip);
+async function api(qs, tries = 3){
+  let err;
+  for (let i = 0; i < tries; i++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(C.API_URL + '?' + qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(key) + '&t=' + Date.now(), { credentials:'omit', cache:'no-store', signal: ctl.signal });
+      clearTimeout(t); return await r.json();
+    } catch(e) { clearTimeout(t); err = e.name === 'AbortError' ? new Error('tidsavbrudd') : e; }
+  }
+  throw err;
+}
 function askKey(msg){
   app.innerHTML = `<div class="center"><h1>📺 Presenter svar</h1><p>${esc(msg || 'Skriv admin-nøkkelen')}</p><input id="k" type="password"><div class="bot" style="justify-content:center"><button id="ok">Start</button></div></div>`;
   document.getElementById('ok').onclick = () => { key = document.getElementById('k').value.trim(); try { localStorage.setItem('quiz_admin_key', key); } catch(e) {} load(); };
@@ -74,69 +87,96 @@ async function load(){
   if (!key) return askKey();
   app.innerHTML = '<div class="center"><p>Henter svar …</p></div>';
   try {
-    const d = await api('action=results');
+    let d = await api('action=results');
     if (d.error) return askKey('Feil nøkkel – prøv igjen');
+    if (!d.closed && !d.ended) {
+      // steng automatisk for nye svar, og hent på nytt så ingen sene svar mangler
+      try { await api('action=setClosed&closed=1'); d = await api('action=results'); note = '🔒 Stengt for nye svar'; } catch(e) { note = '⚠️ Klarte ikke å stenge for svar'; }
+    }
+    sentAll = !!d.ended;
     R = d.results; FAS = d.fasit || {};
     const ranked = [...R].sort((a, b) => b.score - a.score || String(a.ts).localeCompare(String(b.ts)));
-    top3 = ranked.slice(0, 3);
-    // tilfeldig banefordeling, så banen ikke avslører plassering
-    lanes = top3.map((p, i) => ({ p, sort: Math.random() })).sort((a, b) => a.sort - b.sort).map(x => x.p);
+    lanes = ranked.slice(0, 3).map(p => ({ p, s: Math.random() })).sort((a, b) => a.s - b.s).map(x => x.p);
+    slides = [{ t: 'intro' }];
+    if (tips.length) slides.push({ t: 'tips' });
+    graded.forEach((q, i) => slides.push({ t: 'q', q, i, rev: false }, { t: 'q', q, i, rev: true }));
+    slides.push({ t: 'final' });
     step = 0; render();
-  } catch(e) { app.innerHTML = `<div class="center"><p>Klarte ikke å hente svar (${esc(e.message)}).</p><div class="bot"><button id="rt">Prøv igjen</button></div></div>`; document.getElementById('rt').onclick = load; }
+  } catch(e) {
+    app.innerHTML = `<div class="center"><p>Klarte ikke å hente svar (${esc(e.message)}).</p><div class="bot"><button id="rt">Prøv igjen</button></div></div>`;
+    document.getElementById('rt').onclick = load;
+  }
 }
-// steg: 0 = intro, deretter 2 per spørsmål (vis, fasit), så finale
-const lastStep = () => Q.length * 2 + 1;
 const correct = (p, q) => { const f = FAS[q.id]; return f && f.answer != null && String(p.answers[q.id] ?? '').trim().toLowerCase() === String(f.answer).trim().toLowerCase(); };
-const pointsAfter = (p, qi) => Q.slice(0, qi).filter(q => correct(p, q)).length;
+const pointsAfter = (p, n) => graded.slice(0, Math.max(0, n)).filter(q => correct(p, q)).length;
 
-function track(qiDone, animate){
+function track(n, animate){
   const max = Math.max(1, graded.length);
   return `<div class="track"><div class="finish"></div>${lanes.map((p, i) => {
-    const pts = pointsAfter(p, qiDone), pct = pts / max * 100;
-    return `<div class="lane"><div class="horse ${animate ? 'go' : ''}" data-pct="${pct}" style="left:calc(${animate ? (pointsAfter(p, qiDone - 1) / max * 100) : pct}% * .86)">
+    const pts = pointsAfter(p, n), pct = pts / max * 100, from = animate ? pointsAfter(p, n - 1) / max * 100 : pct;
+    return `<div class="lane"><div class="horse ${animate && pct > from ? 'go' : ''}" data-pct="${pct}" style="left:calc(${from}% * .86)">
       <span class="h">🏇</span><span class="q" style="background:${LANE[i]}">?</span><span class="p">${pts} p</span></div></div>`; }).join('')}</div>`;
 }
 function bar(){
-  return `<div class="bot"><button class="s" id="bk">◀</button><button id="nx">${step === 0 ? 'Start ▶' : step >= lastStep() ? 'Ferdig' : 'Neste ▶'}</button>
-    <span class="sp"></span><span>${step > 0 && step < lastStep() ? `Spørsmål ${Math.ceil(step / 2)} av ${Q.length}` : ''}</span>
-    <button class="s" id="fs">⛶</button><button class="s" id="all">Vis pall for alle</button></div>`;
+  const s = slides[step], last = step >= slides.length - 1;
+  return `<div class="bot"><button class="s" id="bk">◀</button>${last ? '' : `<button id="nx">${step === 0 ? 'Start ▶' : 'Neste ▶'}</button>`}
+    <span class="sp"></span><span id="note">${esc(note)}</span><span>${s.t === 'q' ? `Spørsmål ${s.i + 1} av ${graded.length}` : ''}</span>
+    <button class="s" id="fs">⛶</button></div>`;
+}
+function tipsSlide(){
+  const n = R.length;
+  const cards = tips.map(q => {
+    const cnt = q.options.map(o => R.filter(r => r.answers[q.id] === o).length), top = Math.max(...cnt, 0), k = cnt.indexOf(top);
+    if (!n || top === 0) return `<div class="tip"><div class="tq">${esc(q.text)}</div><div class="ta">Ingen har tippet 🤷</div></div>`;
+    const tie = cnt.filter(c => c === top).length > 1;
+    return `<div class="tip"><div class="tq">${esc(q.lead || q.text)} …</div><div class="ta">${esc(q.options[k])}</div>
+      <div class="tp">${Math.round(top / n * 100)} % av dere${tie ? ' · etter målfoto' : ''}</div>
+      <div class="tc">${esc((q.quips || [])[k] || '')}</div></div>`; }).join('');
+  return `<div class="top"><div class="qbox"><div class="round">${esc(tips[0].round || 'Spådommer')}</div>
+    <div class="qt">🔮 Dere spår at …</div><div class="tips">${cards}</div>
+    <div style="margin-top:.6em;opacity:.75">Fasiten får vi om noen år. Nå: spørsmålene som gir poeng!</div></div></div>`;
+}
+async function reveal(){
+  app.innerHTML = `<div id="podwrap"></div>${bar()}`;
+  showPodium(document.getElementById('podwrap'), R.map(r => ({ name: r.name, avatar: r.avatar, photo: r.photo, score: r.score, ts: r.ts })));
+  bind();
+  const nt = () => document.getElementById('note');
+  if (sentAll) { note = '✅ Pallen vises for alle'; if (nt()) nt().textContent = note; return; }
+  try { const d = await api('action=setStatus&ended=1'); sentAll = !!d.ended; note = sentAll ? '✅ Pallen vises for alle' : '⚠️ Klarte ikke å sende pallen til deltagerne'; }
+  catch(e) { note = '⚠️ Klarte ikke å sende pallen til deltagerne'; }
+  if (nt()) nt().textContent = note;
 }
 function render(){
-  if (step === 0) {
+  const s = slides[step];
+  if (s.t === 'intro') {
     app.innerHTML = `<div class="center"><h1>${esc(C.TITLE)}</h1><p>${R.length} deltagere · ${Q.length} spørsmål</p><p>Hvem er de tre hestene i tet? 🏇 Følg med!</p></div>${track(0)}${bar()}`;
-  } else if (step >= lastStep()) {
-    app.innerHTML = `<div class="center"><h1>🏁 Målgang!</h1><p>Hvem skjuler seg bak hestene?</p><div class="bot" style="justify-content:center"><button id="who">Avslør vinnerne 🎉</button></div></div>${track(Q.length)}${bar()}`;
-    document.getElementById('who').onclick = () => {
-      app.innerHTML = `<div id="podwrap"></div>${bar()}`;
-      showPodium(document.getElementById('podwrap'), R.map(r => ({ name: r.name, avatar: r.avatar, photo: r.photo, score: r.score, ts: r.ts })));
-      bind();
-    };
+  } else if (s.t === 'tips') {
+    app.innerHTML = tipsSlide() + track(0) + bar();
+  } else if (s.t === 'final') {
+    app.innerHTML = `<div class="center"><h1>🏁 Målgang!</h1><p>Hvem skjuler seg bak hestene?</p><div class="bot" style="justify-content:center"><button id="who">Avslør vinnerne 🎉</button></div></div>${track(graded.length)}${bar()}`;
+    document.getElementById('who').onclick = reveal;
   } else {
-    const qi = Math.ceil(step / 2) - 1, q = Q[qi], rev = step % 2 === 0, f = FAS[q.id] || {};
-    const cnt = (q.options || []).map(o => R.filter(r => r.answers[q.id] === o).length), n = Math.max(1, R.length), topN = Math.max(...cnt, 0);
+    const q = s.q, rev = s.rev, f = FAS[q.id] || {};
+    const cnt = (q.options || []).map(o => R.filter(r => r.answers[q.id] === o).length), n = Math.max(1, R.length);
     const right = o => f.answer != null && o === f.answer;
     app.innerHTML = `<div class="top ${rev ? 'rev' : ''}"><div class="qbox">
-      <div class="round">${esc(q.round || '')}${q.tip ? ' · tippespørsmål' : ''}</div>
-      <div class="qt">${qi + 1}. ${esc(q.text)}</div>
-      <div class="opts">${(q.options || []).map((o, k) => `<div class="opt ${right(o) ? 'right' : ''} ${q.tip && cnt[k] === topN && topN > 0 ? 'top' : ''}">
+      <div class="round">${esc(q.round || '')}</div>
+      <div class="qt">${s.i + 1}. ${esc(q.text)}</div>
+      <div class="opts">${(q.options || []).map((o, k) => `<div class="opt ${right(o) ? 'right' : ''}">
         <div class="bar" style="width:${rev ? cnt[k] / n * 100 : 0}%"></div><div class="tx"><span>${esc(o)}</span><span class="n">${cnt[k]}</span></div></div>`).join('')}</div>
-      <div><span class="badge">${q.tip ? 'Flest stemmer uthevet – ingen poeng' : f.answer != null ? '✓ ' + esc(f.answer) : ''}</span></div>
+      <div><span class="badge">${f.answer != null ? '✓ ' + esc(f.answer) : ''}</span></div>
       </div>${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ''}</div>
-      ${track(rev ? qi + 1 : qi, rev)}${bar()}`;
+      ${track(rev ? s.i + 1 : s.i, rev)}${bar()}`;
     if (rev) requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.horse').forEach(h => h.style.left = `calc(${h.dataset.pct}% * .86)`), 400));
   }
   bind();
 }
-function go(d){ step = Math.max(0, Math.min(lastStep(), step + d)); render(); }
+function go(d){ if (!slides.length) return; step = Math.max(0, Math.min(slides.length - 1, step + d)); render(); }
 function bind(){
   const b = id => document.getElementById(id);
   if (b('nx')) b('nx').onclick = () => go(1);
   if (b('bk')) b('bk').onclick = () => go(-1);
   if (b('fs')) b('fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(e) {} };
-  if (b('all')) b('all').onclick = async () => {
-    b('all').textContent = 'Sender …';
-    try { const d = await api('action=setStatus&ended=1'); b('all').textContent = d.ended ? '✅ Pallen vises for alle' : 'Feil'; } catch(e) { b('all').textContent = 'Feil – prøv igjen'; }
-  };
 }
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;

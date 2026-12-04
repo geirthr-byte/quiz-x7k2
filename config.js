@@ -1,6 +1,6 @@
 window.QUIZ_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbzmHv49cMIMGRKDiDgynQrGLLLNlLonehv8EwHUCJknHKz-ktC6o6aN0EB55ha-y88-Lw/exec",
-  TITLE: "Dåpsquiz – Hvor godt kjenner du Jakob?",
+  TITLE: "Dåpsquiz",
   QUIZ_ID: "jakob1",
   GREET_TO: "Jakob",
   ALLOW_TEST: true, // testmodus via ?test=1 i adressen. Sett til false før selve dagen.

@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=28"></script>
-<script src="podium.js?v=28"></script>
-<script src="mirror.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="podium.js?v=29"></script>
+<script src="mirror.js?v=29"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -245,7 +245,7 @@ function greetForm(){
     const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     const body = JSON.stringify({ action:'greet', id, quizId:C.QUIZ_ID, name, text, photo: gPhoto });
     const keep = { text, name };
-    app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = true); er.style.color = '#6b7280'; er.style.fontSize = '17px'; er.style.fontWeight = '600'; const stopFun = funText(er, WAIT_GREET);
+    app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = true); er.style.color = '#6b7280'; er.style.fontSize = '17px'; er.style.fontWeight = '600'; const stopFun = funText(er, WAIT_GREET.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
     let ok = false;
     for (let i = 0; i < 3 && !ok; i++) {
       await formPost(body);
@@ -288,7 +288,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '28';
+const VERSION = '29';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

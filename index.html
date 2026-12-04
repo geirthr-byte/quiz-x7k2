@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=16"></script>
-<script src="podium.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="podium.js?v=17"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -199,7 +199,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false;
-const VERSION = '16';
+const VERSION = '17';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

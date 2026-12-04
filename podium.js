@@ -42,7 +42,7 @@ window.showPodium = function (app, results) {
     .pf .arm.l{transform-origin:100% 50%}.pf .arm.r{transform-origin:0% 50%}
     .pf .nm{font-size:13px;font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .grp{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end}
-    .pf.sm{width:58px}.pf.sm .hd{font-size:27px}.pf.sm .hd .phd{width:34px;height:34px}.pf.sm .bd{width:34px;height:37px}.pf.sm .nm{font-size:11px;max-width:58px}
+    .pf.sm{width:52px;margin-top:6px}.pf.sm.jump{animation-name:jumps}@keyframes jumps{0%,100%{transform:translateY(0)}45%,55%{transform:translateY(-12px)}}.pf.sm .hd{font-size:27px}.pf.sm .hd .phd{width:34px;height:34px}.pf.sm .bd{width:34px;height:37px}.pf.sm .nm{font-size:10.5px;max-width:52px}
     .more{font-size:12px;opacity:.8}.sh{font-size:11px;font-weight:700;color:#14213d;opacity:.7}
     .jump{animation:jump .9s ease-in-out infinite}
     .jump .arm.l{transform:rotate(55deg)}.jump .arm.r{transform:rotate(-55deg)}

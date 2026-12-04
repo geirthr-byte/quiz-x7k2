@@ -56,11 +56,11 @@ async function load(){
   try { localStorage.setItem('quiz_admin_key', key); } catch(e){}
   const st = document.getElementById('st');
   try {
-    const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`);
+    const r = await fetch(`${C.API_URL}?action=results&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}`, { credentials:'omit' });
     const d = await r.json();
     if (d.error) { st.textContent = 'Feil: ' + d.error; return; }
     render(d.results); setEnd(d.ended);
-    st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
+    if (!/^✅|^❌/.test(st.textContent)) st.textContent = 'Sist oppdatert ' + new Date().toLocaleTimeString('no');
   } catch(e) { st.textContent = 'Kunne ikke hente (' + e.message + ')'; }
 }
 function summary(rows){
@@ -85,16 +85,29 @@ function render(rows){
 let ended = false;
 const endBtn = document.getElementById('end');
 function setEnd(v){ ended = !!v; endBtn.style.display = 'inline-block'; endBtn.textContent = ended ? 'Åpne quizen igjen' : 'Avslutt quiz og vis pall'; endBtn.style.background = ended ? '#16a34a' : '#dc2626'; }
-let armed = false;
 endBtn.onclick = async () => {
-  if (!ended && !armed) { armed = true; endBtn.textContent = 'Trykk igjen for å bekrefte'; setTimeout(() => { if (armed) { armed = false; setEnd(ended); } }, 4000); return; }
-  armed = false;
-  const key = keyEl.value.trim();
-  try {
-    const r = await fetch(`${C.API_URL}?action=setStatus&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}&ended=${ended ? 0 : 1}`);
-    const d = await r.json(); if (d.error) throw new Error(d.error); setEnd(d.ended);
-  } catch(e) { document.getElementById('st').textContent = 'Feil: ' + e.message; }
+  if (!ended && !window.confirmBox) {
+    const box = document.createElement('div'); window.confirmBox = box;
+    box.style.cssText = 'margin-top:10px;padding:10px;background:#fee2e2;border-radius:10px';
+    box.innerHTML = '<b>Avslutte quizen?</b> Alle som åpner lenken ser da pallen.<br><button id="yes" style="background:#dc2626;color:#fff;margin-top:8px">Ja, avslutt</button> <button id="no" style="background:#e5e7eb;margin-top:8px">Avbryt</button>';
+    endBtn.after(box);
+    box.querySelector('#no').onclick = () => { box.remove(); window.confirmBox = null; };
+    box.querySelector('#yes').onclick = () => { box.remove(); window.confirmBox = null; toggle(); };
+    return;
+  }
+  if (ended) toggle();
 };
+async function toggle(){
+  const st = document.getElementById('st'), key = keyEl.value.trim();
+  endBtn.disabled = true; st.textContent = 'Lagrer …';
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(`${C.API_URL}?action=setStatus&quizId=${encodeURIComponent(C.QUIZ_ID)}&key=${encodeURIComponent(key)}&ended=${ended ? 0 : 1}`, { credentials:'omit', signal: ctl.signal });
+    const d = await r.json(); if (d.error) throw new Error(d.error);
+    setEnd(d.ended); st.textContent = d.ended ? '✅ Quizen er avsluttet – pallen vises for deltagerne.' : '✅ Quizen er åpnet igjen.';
+  } catch(e) { st.textContent = '❌ Klarte ikke å endre status (' + e.message + '). Prøv igjen.'; }
+  endBtn.disabled = false;
+}
 document.getElementById('ld').onclick = () => { load(); clearInterval(timer); timer = setInterval(load, 10000); };
 if (keyEl.value) document.getElementById('ld').click();
 }

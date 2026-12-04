@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=31"></script>
-<script src="podium.js?v=31"></script>
-<script src="mirror.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="podium.js?v=32"></script>
+<script src="mirror.js?v=32"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -39,6 +39,17 @@ button.main:disabled{opacity:.4}
 .selfie img,.selfie .ph0{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#fde68a;display:flex;align-items:center;justify-content:center;font-size:28px}
 .note{font-size:13px;color:var(--mut);margin:-4px 0 10px}
 .photo-big{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--acc)}
+.pk{position:fixed;z-index:8;pointer-events:none;width:130px;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.pk img{width:100%;display:block;filter:drop-shadow(0 4px 10px #0006)}
+.pk.r{right:0;transform:translateX(115%) rotate(-14deg)}.pk.r.in{transform:translateX(28%) rotate(-14deg)}
+.pk.l{left:0;transform:translateX(-115%) rotate(14deg)}.pk.l.in{transform:translateX(-28%) rotate(14deg)}
+.pk.b{bottom:0;transform:translateY(115%)}.pk.b.in{transform:translateY(32%)}
+.pk .bb{position:absolute;background:#fff;color:#14213d;font-weight:800;font-size:16px;line-height:1.2;padding:9px 12px;border-radius:16px;box-shadow:0 4px 14px #0005;width:max-content;max-width:170px;opacity:0;transform:scale(.6);transition:opacity .25s .45s,transform .25s .45s}
+.pk.in .bb{opacity:1;transform:scale(1)}
+.pk .bb::after{content:"";position:absolute;border:9px solid transparent}
+.pk.r .bb{right:78%;bottom:72%;transform-origin:100% 100%;rotate:14deg}.pk.r .bb::after{right:14px;top:100%;border-top-color:#fff;border-right-color:#fff;border-width:7px}
+.pk.l .bb{left:78%;bottom:72%;transform-origin:0 100%;rotate:-14deg}.pk.l .bb::after{left:14px;top:100%;border-top-color:#fff;border-left-color:#fff;border-width:7px}
+.pk.b .bb{left:20%;bottom:96%;transform-origin:30% 100%}.pk.b .bb::after{left:26px;top:100%;border-top-color:#fff;border-left-color:#fff;border-width:7px}
 .nav{display:flex;gap:10px}.nav button{flex:1}
 button.sec{background:#e5e7eb}
 </style>
@@ -114,12 +125,33 @@ function start(){
     st.name = document.getElementById('nm').value.trim();
     if (!st.avatar && st.photo) st.avatar = '📸';
     if (!st.avatar || !st.name) { document.getElementById('er').textContent = !st.name ? 'Skriv et navn, eller trykk 🎲 Lag navn.' : 'Velg en figur eller ta en selfie.'; return; }
-    st.i = 0; save(); question();
+    st.i = 0; save(); peekAt = null; question();
   };
 }
 
+// Påskeegg: velg 1–2 tilfeldige spørsmål der figuren titter inn
+const PEEK = window.QUIZ_PEEK; let peekAt = null, peekLines = [];
+if (PEEK && PEEK.img) { const pre = new Image(); pre.src = PEEK.img; }
+function planPeeks(from){
+  const pool = []; for (let i = Math.max(1, from); i <= Q.length - 2; i++) pool.push(i);
+  peekAt = new Set(); const n = Math.min(pool.length, 1 + Math.floor(Math.random() * 2));
+  for (let k = 0; k < n; k++) peekAt.add(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+}
+function peek(){
+  if (!PEEK || !PEEK.img || document.querySelector('.pk')) return;
+  if (!peekLines.length) peekLines = shuffled(PEEK.lines || []);
+  const side = ['r', 'l', 'b'][Math.floor(Math.random() * 3)], el = document.createElement('div');
+  el.className = 'pk ' + side;
+  if (side === 'b') el.style.left = (8 + Math.random() * 40) + '%'; else el.style.top = (38 + Math.random() * 28) + '%';
+  const img = document.createElement('img'); img.src = PEEK.img; img.alt = ''; el.appendChild(img);
+  const line = peekLines.pop(); if (line) { const bb = document.createElement('div'); bb.className = 'bb'; bb.textContent = line; el.appendChild(bb); }
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 800); }, 3800);
+}
 let moving = false;
 function question(){
+  if (PEEK) { if (!peekAt) planPeeks(st.i); if (peekAt.has(st.i)) { peekAt.delete(st.i); setTimeout(peek, 900); } }
   const q = Q[st.i], a = st.answers[q.id];
   let body = '';
   if (q.type === 'choice') body = q.options.map((o,k)=>`<button class="opt ${a===o?'sel':''}" data-k="${k}">${esc(o)}</button>`).join('');
@@ -296,7 +328,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '31';
+const VERSION = '32';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

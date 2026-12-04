@@ -365,3 +365,6 @@ window.quizMashName = function () {
   }
   return '';
 };
+
+// Påskeegg: Jakob titter inn fra kanten 1–2 ganger per quiz med en snakkeboble
+window.QUIZ_PEEK = { img: "img/jakob.png", lines: ["Psst … jeg vet svaret!", "Ikke spør meg, jeg er 4 måneder.", "Er du sikker på det?", "Bestefar jukser!", "Jeg ville valgt melk.", "Ga-ga. Altså: feil.", "Mamma kan dette.", "Skynd deg, jeg er sulten!", "LOL", "FEIL!", "Nå driter du deg ut!"] };

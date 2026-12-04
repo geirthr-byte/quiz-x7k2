@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=5"></script>
-<script src="podium.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="podium.js?v=6"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -149,13 +150,27 @@ async function checkStatus(){
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
     const d = await r.json();
-    if (d.ended) { clearInterval(poll); showPodium(app, d.results || []); return true; }
+    if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); return true; }
   } catch(e) {}
   return false;
 }
-let poll;
+let poll, shown = false;
+const VERSION = '6';
+async function checkVersion(){
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
+    const d = await r.json();
+    if (d.v && d.v !== VERSION && !(st.i > 0 && !st.done)) location.reload();
+  } catch(e) {}
+}
+async function tick(){ if (!shown && await checkStatus()) shown = true; checkVersion(); }
 app.innerHTML = '<div class="card center"><p>Laster …</p></div>';
-checkStatus().then(ended => { if (!ended) { start(); poll = setInterval(() => { if (st.done) checkStatus(); }, 15000); } });
+checkStatus().then(ended => {
+  shown = ended;
+  if (!ended) start();
+  poll = setInterval(tick, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+});
 }
 </script>
 </body>

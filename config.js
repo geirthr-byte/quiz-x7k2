@@ -114,7 +114,11 @@ window.QUIZ_QUESTIONS = [
    "Thomas",
    "Turid",
    "Jenny"
-  ]
+  ],
+  "peek": {
+   "img": "img/jakob-hatt.png",
+   "line": "Hipp hipp hurra!"
+  }
  },
  {
   "id": "q24",

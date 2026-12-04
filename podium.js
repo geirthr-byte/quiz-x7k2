@@ -2,10 +2,12 @@
 window.showPodium = function (app, results) {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const COLORS = ['#e63946','#2a9d8f','#e9c46a','#457b9d','#f4a261','#8e44ad','#06d6a0','#ef476f','#118ab2','#ff7f50'];
+  const okP = x => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
+  const head = p => okP(p.photo) ? `<img class="phd" src="${p.photo}" alt="">` : esc(p.avatar);
   const col = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
   const r = [...results].sort((a, b) => b.score - a.score || String(a.ts).localeCompare(String(b.ts)));
   const fig = (p, cls, delay) => `<div class="pf ${cls}" style="--c:${col(p.name)};animation-delay:${delay}s">
-    <div class="hd">${esc(p.avatar)}</div>
+    <div class="hd">${head(p)}</div>
     <svg class="bd" viewBox="0 0 60 64" aria-hidden="true">
       <rect x="18" y="2" width="24" height="32" rx="10"/>
       <g class="arm l"><rect x="-2" y="5" width="26" height="8" rx="4"/><circle cx="-2" cy="9" r="5" class="hand"/></g>
@@ -28,6 +30,7 @@ window.showPodium = function (app, results) {
     .md{font-size:26px;line-height:1.1}.pt{font-weight:800;color:#14213d;font-size:18px}
     .pf{display:flex;flex-direction:column;align-items:center;width:84px}
     .pf .hd{font-size:38px;line-height:1;margin-bottom:-6px;position:relative;z-index:1}
+    .pf .hd .phd{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--c);display:block;background:#fff}
     .pf .bd{width:48px;height:52px;overflow:visible}
     .pf .bd rect{fill:var(--c)}.pf .arm rect{fill:var(--c);filter:brightness(.8)}.pf .bd .hand{fill:#f5c9a8}.pf .bd .leg{fill:#264653}
     .pf .arm{transform-box:fill-box}
@@ -55,7 +58,7 @@ window.showPodium = function (app, results) {
   <div class="pod"><h2>🏆 Resultater</h2><div>${r.length} deltagere</div>
     <div class="stage">${place(1, 105, '🥈')}${place(0, 140, '🥇')}${place(2, 82, '🥉')}</div>
     ${crowd.length ? `<div class="crowd">${crowd.map((p, i) => fig(p, 'clap', (i % 5) * 0.07)).join('')}</div>` : ''}
-    <div class="list">${r.map((p, i) => `<div><b>${i + 1}.</b><span>${esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
+    <div class="list">${r.map((p, i) => `<div><b>${i + 1}.</b><span>${okP(p.photo)?`<img src="${p.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">`:esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
   </div>`;
   // Konfetti
   const cv = document.createElement('canvas'); cv.id = 'cf'; document.body.appendChild(cv);

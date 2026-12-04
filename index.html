@@ -6,8 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=18"></script>
-<script src="podium.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="podium.js?v=19"></script>
+<script src="mirror.js?v=19"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -147,7 +148,7 @@ async function submit(){
   try {
     const d = await quizApi('action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { tries: 3 });
     if (d.ended || d.closed) {
-      st.done = true; save(); if (d.ended) clearInterval(poll);
+      st.done = true; save(); if (d.ended) shown = true;
       app.innerHTML = `<div class="card center"><div class="big">⏰</div><h2 style="margin:6px 0">Du var for sen!</h2>
         <p>Quizen er avsluttet, så svarene dine ble ikke registrert.</p><button class="main" id="sp">Se resultatene 🏆</button></div>`;
       document.getElementById('sp').onclick = () => d.ended ? showPodium(app, d.results || []) : null;
@@ -194,16 +195,20 @@ async function checkStatus(){
       if (st.round && st.round !== d.round) { st = { name: st.name, avatar: st.avatar, photo: st.photo, i: 0, answers: {}, round: d.round }; save(); if (!d.ended) { shown = false; start(); } }
       else if (!st.round) { st.round = d.round; save(); }
     }
-    if (d.closed && !d.ended && !closedShown) { closedShown = true;
-      app.innerHTML = `<div class="card center"><div class="big">📺</div><h2 style="margin:6px 0">Svarene er stengt</h2>
-        <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med på skjermen – resultatene kommer!</p></div>`; return false; }
+    if (d.closed && !d.ended) {
+      if (d.pres) { if (!presSeq || d.pres.seq > presSeq) { presSeq = d.pres.seq; closedShown = true; showMirror(app, d.pres, Q, st, C); } return false; }
+      if (!closedShown || presSeq) { closedShown = true; presSeq = 0;
+        app.innerHTML = `<div class="card center"><div class="big">📺</div><h2 style="margin:6px 0">Svarene er stengt</h2>
+          <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med – resultatene kommer!</p></div>`; }
+      return false;
+    }
     if (!d.closed && closedShown && !d.ended) { closedShown = false; if (st.done) done(); else start(); }
     if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); return true; }
   } catch(e) {}
   return false;
 }
-let poll, shown = false, closedShown = false;
-const VERSION = '18';
+let poll, shown = false, closedShown = false, presSeq = 0;
+const VERSION = '19';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
@@ -211,12 +216,13 @@ async function checkVersion(){
     if (d.v && d.v !== VERSION && !(st.i > 0 && !st.done)) location.reload();
   } catch(e) {}
 }
-async function tick(){ if (!shown && await checkStatus()) shown = true; checkVersion(); }
+async function tick(){ if (!shown && await checkStatus()) shown = true; if (!closedShown) checkVersion(); }
+async function loop(){ await tick(); if (!shown) poll = setTimeout(loop, closedShown ? 4000 : 10000); }
 app.innerHTML = '<div class="card center"><p>Laster …</p></div>';
 checkStatus().then(ended => {
   shown = ended;
   if (!ended && !closedShown) start();
-  poll = setInterval(tick, 10000);
+  poll = setTimeout(loop, closedShown ? 4000 : 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 });
 }

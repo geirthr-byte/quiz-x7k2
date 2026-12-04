@@ -340,3 +340,27 @@ window.quizApi = function (qs, o) {
     const iv = setInterval(start, hedge); start();
   });
 };
+
+// Gjestenavn til navnegeneratoren (doble navn deles opp)
+window.QUIZ_NAMES = ["Jakob","Tobias","Elise","Geir","Thomas","Jorid","Klara","Helene","Oddvar","Anja","Tor","Andreas","Ole","Sigve","Ingunn","Jenny","Nora","Vilde","Daniel","Turid","Roar","Ann","Christin","Frode","Markus","Theodor","Jonas","Lisa","Selma"];
+// Mikser starten av ett navn med slutten av et annet, delt ved stavelser
+window.quizMashName = function () {
+  const N = window.QUIZ_NAMES || [], V = 'aeiouyæøå';
+  const isV = ch => V.includes(ch.toLowerCase());
+  const cut = n => { // posisjon rett før konsonanten foran siste vokalgruppe
+    let i = n.length - 1; while (i > 0 && !isV(n[i])) i--; while (i > 0 && isV(n[i - 1])) i--;
+    return i > 0 && !isV(n[i - 1]) ? i - 1 : i;
+  };
+  const head = n => { const c = cut(n); if (c >= 2 || (c === 1 && isV(n[0]))) return n.slice(0, c); let i = 0; while (i < n.length && !isV(n[i])) i++; while (i < n.length && isV(n[i])) i++; return n.slice(0, i); };
+  const tail = n => { const c = cut(n); return c > 0 ? n.slice(c) : n.slice(Math.max(0, n.search(/[aeiouyæøå]/i))); };
+  const pick = () => N[Math.floor(Math.random() * N.length)];
+  for (let t = 0; t < 60; t++) {
+    const a = pick(), b = pick(); if (!a || !b || a === b) continue;
+    const h = head(a), tl = tail(b).toLowerCase();
+    if (isV(h[h.length - 1]) && isV(tl[0])) continue; // unngå vokalkrasj
+    const r = h + tl; if (['none', 'null'].includes(r.toLowerCase())) continue;
+    if (r.length < 4 || r.length > 11 || N.some(x => x.toLowerCase() === r.toLowerCase()) || /(.)\1\1/.test(r)) continue;
+    return r[0].toUpperCase() + r.slice(1);
+  }
+  return '';
+};

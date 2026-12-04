@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=25"></script>
-<script src="podium.js?v=25"></script>
-<script src="mirror.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="podium.js?v=26"></script>
+<script src="mirror.js?v=26"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -79,19 +79,18 @@ const okPhoto = p => typeof p === 'string' && /^data:image\/jpeg;base64,[A-Za-z0
 function start(){
   if (st.done) return done();
   app.innerHTML = `<div class="card">
-    <p style="margin-top:0"><b>Velg din figur</b> og skriv eventuelt et eget navn.</p>
+    <p style="margin-top:0"><b>Velg figur</b> og skriv et navn – eller la navnegeneratoren finne på et.</p>
     <button class="selfie ${st.photo?'sel':''}" id="sf">${st.photo?`<img src="${st.photo}" alt="">`:'<span class="ph0">📸</span>'}<span><b>${st.photo?'Ta nytt bilde':'Ta selfie'}</b><br><small>Bli din egen figur på pallen</small></span></button>
     <input type="file" id="cam" accept="image/*" capture="user" hidden>
     <p class="note">Bildet vises for alle med lenken når resultatene vises.</p>
     <p style="margin:6px 0 0;font-size:14px;color:#6b7280">…eller velg en figur:</p>
     <div class="grid">${AV.map(([e,n],k)=>`<button class="av ${st.avatar===e?'sel':''}" data-k="${k}">${e}<small>${esc(n)}</small></button>`).join('')}</div>
-    <input id="nm" placeholder="Navn eller alias" maxlength="30" value="${esc(st.name)}">
+    <div style="display:flex;gap:8px"><input id="nm" placeholder="Skriv navn eller alias" maxlength="30" value="${esc(st.name)}" style="flex:1;min-width:0"><button type="button" id="dice" title="Lag et navn" style="flex:none;border:2px solid var(--acc);background:#fff7e6;border-radius:12px;padding:0 14px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer">🎲 Lag navn</button></div>
     <div class="err" id="er"></div>
     <button class="main" id="go">Start quiz</button></div>`;
   app.querySelectorAll('.av').forEach(b => b.onclick = () => {
     const [e,n] = AV[b.dataset.k];
     const nm = document.getElementById('nm');
-    if (!nm.value || AV.some(a => a[1] === nm.value)) nm.value = n;
     if (st.photo) { st.photo = ''; save(); const sf=document.getElementById('sf'); sf.classList.remove('sel'); sf.innerHTML='<span class="ph0">📸</span><span><b>Ta selfie</b><br><small>Bli din egen figur på pallen</small></span>'; }
     st.avatar = e; app.querySelectorAll('.av').forEach(x => x.classList.toggle('sel', x===b));
   });
@@ -104,10 +103,11 @@ function start(){
       st.name = document.getElementById('nm').value.trim(); save(); start();
     } catch(e) { document.getElementById('er').textContent = 'Klarte ikke å lese bildet. Prøv igjen.'; }
   };
+  document.getElementById('dice').onclick = () => { const v = quizMashName(); if (v) { document.getElementById('nm').value = v; document.getElementById('er').textContent = ''; } };
   document.getElementById('go').onclick = () => {
     st.name = document.getElementById('nm').value.trim();
     if (!st.avatar && st.photo) st.avatar = '📸';
-    if (!st.avatar || !st.name) { document.getElementById('er').textContent = 'Velg figur og navn først.'; return; }
+    if (!st.avatar || !st.name) { document.getElementById('er').textContent = !st.name ? 'Skriv et navn, eller trykk 🎲 Lag navn.' : 'Velg en figur eller ta en selfie.'; return; }
     st.i = 0; save(); question();
   };
 }
@@ -288,7 +288,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '25';
+const VERSION = '26';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

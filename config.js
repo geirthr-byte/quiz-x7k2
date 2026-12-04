@@ -125,6 +125,18 @@ window.QUIZ_QUESTIONS = [
   }
  },
  {
+  "id": "q33",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hva het presten i dag?",
+  "options": [
+   "Hanne Strømtangen",
+   "Hanne Elstrøm",
+   "Hanne Volt",
+   "Hanne Strømmen"
+  ]
+ },
+ {
   "id": "q24",
   "type": "choice",
   "round": "Runde 1 – Jakob-fakta",

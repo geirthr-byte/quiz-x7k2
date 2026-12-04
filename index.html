@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=7"></script>
-<script src="podium.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="podium.js?v=8"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -161,13 +161,16 @@ async function submit(){
     clearTimeout(t); sent = true;
   } catch(e) {}
   if (!sent) {
-    // Reserve: GET via skjult iframe (fungerer også når nettleseren blokkerer fetch mot Google)
+    // Reserve: skjemabasert POST til skjult iframe (tar med bildet, fungerer der fetch blokkeres)
     sent = await new Promise(res => {
-      const f = document.createElement('iframe'); f.style.display = 'none';
+      const name = 'sink' + Date.now();
+      const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
+      const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
+      const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
+      document.body.append(f, fm);
       const t = setTimeout(() => res(true), 8000);
       f.onload = () => { clearTimeout(t); res(true); };
-      f.src = C.API_URL + '?action=submit&d=' + encodeURIComponent(JSON.stringify({ ...payload, photo: '' }));
-      document.body.appendChild(f);
+      fm.submit();
     });
   }
   if (sent) { st.done = true; save(); done(); }
@@ -192,7 +195,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false;
-const VERSION = '7';
+const VERSION = '8';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

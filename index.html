@@ -6,8 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=9"></script>
-<script src="podium.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="podium.js?v=10"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -182,12 +182,16 @@ async function checkStatus(){
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(C.API_URL + '?action=status&quizId=' + encodeURIComponent(C.QUIZ_ID), { credentials:'omit', signal: ctl.signal });
     const d = await r.json();
+    if (d.round) {
+      if (st.round && st.round !== d.round) { st = { name: st.name, avatar: st.avatar, photo: st.photo, i: 0, answers: {}, round: d.round }; save(); if (!d.ended) { shown = false; start(); } }
+      else if (!st.round) { st.round = d.round; save(); }
+    }
     if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); return true; }
   } catch(e) {}
   return false;
 }
 let poll, shown = false;
-const VERSION = '9';
+const VERSION = '10';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

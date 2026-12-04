@@ -6,6 +6,19 @@ window.QUIZ_CONFIG = {
 // type: choice | number | text. tip:true = tippespørsmål uten fasit. Fasit ligger i Code.gs.
 window.QUIZ_QUESTIONS = [
  {
+  "id": "q16",
+  "type": "choice",
+  "round": "Oppvarming",
+  "text": "Hvem er dette?",
+  "image": "img/q16.jpg",
+  "options": [
+   "Jakob",
+   "Tobias",
+   "Elise",
+   "Theodor"
+  ]
+ },
+ {
   "id": "q1",
   "type": "choice",
   "round": "Runde 1 – Jakob-fakta",
@@ -185,14 +198,6 @@ window.QUIZ_QUESTIONS = [
    "Fortsatt smile seg ut av alle problemer"
   ],
   "tip": true
- },
- {
-  "id": "q16",
-  "type": "choice",
-  "round": "Bonusrunde",
-  "text": "Hvem er dette?",
-  "image": "img/q16.jpg",
-  "options": ["Jakob", "Tobias", "Elise", "Theodor"]
  }
 ];
 

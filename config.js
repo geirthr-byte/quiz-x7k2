@@ -2,6 +2,7 @@ window.QUIZ_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbzmHv49cMIMGRKDiDgynQrGLLLNlLonehv8EwHUCJknHKz-ktC6o6aN0EB55ha-y88-Lw/exec",
   TITLE: "Dåpsquiz – Hvor godt kjenner du Jakob?",
   QUIZ_ID: "jakob1",
+  GREET_TO: "Jakob",
 };
 // type: choice | number | text. tip:true = tippespørsmål uten fasit. Fasit ligger i Code.gs.
 window.QUIZ_QUESTIONS = [

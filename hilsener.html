@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hilsener</title>
+<script src="config.js?v=20"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Georgia,'Times New Roman',serif;background:#f6f1e7;color:#2b2118}
+.tools{font-family:system-ui,sans-serif;font-size:15px;background:#14213d;color:#fff;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#fca311;color:#14213d;cursor:pointer}
+.tools input{font-size:15px;padding:8px;border-radius:8px;border:0;width:150px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{text-align:center;font-size:30px;margin:10px 0 4px}
+.sub{text-align:center;color:#7a6a58;margin-bottom:20px}
+.g{background:#fff;border-radius:14px;padding:18px 20px;margin:0 0 16px;box-shadow:0 2px 10px #0001;break-inside:avoid}
+.g img{width:100%;border-radius:10px;display:block;margin-bottom:12px}
+.g .tx{white-space:pre-wrap;font-size:18px}
+.g .by{margin-top:10px;font-style:italic;color:#7a6a58;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.g .del{font:13px system-ui,sans-serif;border:0;border-radius:8px;padding:6px 10px;background:#eee;cursor:pointer}
+.ph{background:#f3ece0;border-radius:10px;padding:30px;text-align:center;color:#7a6a58;margin-bottom:12px;font:14px system-ui,sans-serif}
+@media print{body{background:#fff}.tools,.del{display:none!important}.g{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <input id="k" type="password" placeholder="Admin-nøkkel">
+  <button id="ld">Hent hilsener</button>
+  <button id="pr" style="background:#ffffff22;color:#fff">🖨 Skriv ut / lagre som PDF</button>
+  <span id="msg"></span>
+</div>
+<main>
+  <h1 id="h">Hilsener</h1>
+  <div class="sub" id="sub"></div>
+  <div id="list"></div>
+</main>
+<script>
+{
+const C = window.QUIZ_CONFIG;
+const k = document.getElementById('k'), msg = document.getElementById('msg'), list = document.getElementById('list');
+if (C.GREET_TO) document.getElementById('h').textContent = 'Hilsener til ' + C.GREET_TO;
+try { k.value = localStorage.getItem('quiz_admin_key') || ''; } catch(e) {}
+const okP = x => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
+const api = qs => quizApi(qs + '&quizId=' + encodeURIComponent(C.QUIZ_ID) + '&key=' + encodeURIComponent(k.value.trim()), { timeout: 30000, hedge: 6000 });
+async function load(){
+  try { localStorage.setItem('quiz_admin_key', k.value.trim()); } catch(e) {}
+  msg.textContent = 'Henter …';
+  try {
+    const d = await api('action=greetings'); if (d.error) throw new Error(d.error);
+    const G = d.greetings; list.textContent = '';
+    document.getElementById('sub').textContent = G.length ? G.length + (G.length === 1 ? ' hilsen' : ' hilsener') : 'Ingen hilsener ennå.';
+    const cards = G.map(g => {
+      const el = document.createElement('div'); el.className = 'g';
+      if (g.hasPhoto) { const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = 'Laster bilde …'; el.appendChild(ph); }
+      if (g.text) { const t = document.createElement('div'); t.className = 'tx'; t.textContent = g.text; el.appendChild(t); }
+      const by = document.createElement('div'); by.className = 'by';
+      const who = document.createElement('span'); who.textContent = '– ' + (g.name || 'Anonym'); by.appendChild(who);
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Slett';
+      del.onclick = async () => {
+        if (del.dataset.arm !== '1') { del.dataset.arm = '1'; del.textContent = 'Trykk igjen for å slette'; setTimeout(() => { del.dataset.arm = ''; del.textContent = 'Slett'; }, 4000); return; }
+        del.disabled = true; del.textContent = 'Sletter …';
+        try { await api('action=delGreet&row=' + encodeURIComponent(g.row)); load(); } catch(e) { del.textContent = 'Feil'; }
+      };
+      by.appendChild(del); el.appendChild(by); list.appendChild(el);
+      return { g, el };
+    });
+    msg.textContent = '';
+    for (const { g, el } of cards) {
+      if (!g.hasPhoto) continue;
+      const ph = el.querySelector('.ph');
+      try { const p = await api('action=greetPhoto&row=' + encodeURIComponent(g.row));
+        if (okP(p.photo)) { const img = document.createElement('img'); img.src = p.photo; img.alt = ''; ph.replaceWith(img); } else ph.textContent = 'Bildet kunne ikke vises.';
+      } catch(e) { ph.textContent = 'Bildet kunne ikke lastes.'; }
+    }
+  } catch(e) { msg.textContent = 'Feil: ' + e.message; }
+}
+document.getElementById('ld').onclick = load;
+document.getElementById('pr').onclick = () => window.print();
+if (k.value) load();
+}
+</script>
+</body>
+</html>

@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=19"></script>
-<script src="podium.js?v=19"></script>
-<script src="mirror.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="podium.js?v=20"></script>
+<script src="mirror.js?v=20"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -160,20 +160,9 @@ async function submit(){
   const payload = { action:'submit', id: st.sid, quizId:C.QUIZ_ID, name:st.name, avatar:st.avatar, photo: okPhoto(st.photo) ? st.photo : '', answers:st.answers, ts:new Date().toISOString() };
   const body = JSON.stringify(payload);
   // Skjema-POST til skjult iframe (fungerer i alle nettlesere), deretter bekreftelse fra serveren.
-  const post = () => new Promise(res => {
-    const name = 'sink' + Date.now();
-    const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
-    const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
-    const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
-    document.body.append(f, fm);
-    const fin = () => { clearTimeout(t); res(); setTimeout(() => { f.remove(); fm.remove(); }, 20000); };
-    const t = setTimeout(fin, 7000);
-    f.onload = fin;
-    fm.submit();
-  });
   let ok = false;
   for (let i = 0; i < 3 && !ok; i++) {
-    await post();
+    await formPost(body);
     try { ok = !!(await quizApi('action=has&id=' + encodeURIComponent(st.sid), { tries: 4 })).has; } catch(e) {}
   }
   if (ok) { st.done = true; save(); done(); }
@@ -183,10 +172,91 @@ async function submit(){
   }
 }
 
+function formPost(body){
+  return new Promise(res => {
+    const name = 'sink' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const f = document.createElement('iframe'); f.name = name; f.style.display = 'none';
+    const fm = document.createElement('form'); fm.method = 'POST'; fm.action = C.API_URL; fm.target = name; fm.style.display = 'none';
+    const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'd'; inp.value = body; fm.appendChild(inp);
+    document.body.append(f, fm);
+    const fin = () => { clearTimeout(t); res(); setTimeout(() => { f.remove(); fm.remove(); }, 30000); };
+    const t = setTimeout(fin, 12000);
+    f.onload = fin;
+    fm.submit();
+  });
+}
+function toPhoto(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let M = 1280, q = 0.8, d;
+      for (let n = 0; n < 8; n++) {
+        const k = Math.min(1, M / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        d = c.toDataURL('image/jpeg', q);
+        if (d.length <= 340000) break;
+        if (q > 0.55) q -= 0.12; else { M = Math.round(M * 0.8); q = 0.75; }
+      }
+      URL.revokeObjectURL(url); d.length <= 340000 ? res(d) : rej(new Error('for stort'));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+const TO = C.GREET_TO || '';
+const greetBtn = () => TO ? `<button class="main" id="gr" style="background:#fff;border:2px solid var(--acc);margin-top:14px">💌 Legg igjen en hilsen til ${esc(TO)}</button>` : '';
+function bindGreet(){ const b = document.getElementById('gr'); if (b) b.onclick = greetForm; }
+let greeting = false, gPhoto = '';
+function leaveGreet(){ greeting = false; gPhoto = ''; closedShown = false; presSeq = 0; shown = false; if (st.done) done(); else start(); tick(); }
+function greetForm(){
+  greeting = true; gPhoto = '';
+  app.innerHTML = `<div class="card"><h2 style="margin:0 0 8px">💌 Hilsen til ${esc(TO)}</h2>
+    <p class="note" style="margin:0 0 10px">Skriv noen ord og legg gjerne ved et bilde. Bare familien ser hilsenene.</p>
+    <textarea id="gt" rows="5" maxlength="1000" placeholder="Kjære ${esc(TO)} …"></textarea>
+    <div style="margin-top:10px"><input id="gn" maxlength="30" placeholder="Fra (navn)" value="${esc(st.name || '')}"></div>
+    <button class="selfie" id="gp" style="margin-top:10px"><span class="ph0">📷</span><span><b>Legg ved bilde</b><br><small>Ta et nytt eller velg fra album</small></span></button>
+    <input type="file" id="gf" accept="image/*" hidden>
+    <div id="gpv"></div>
+    <div class="err" id="ge"></div>
+    <div class="nav"><button class="main sec" id="gc">Avbryt</button><button class="main" id="gs">Send hilsen</button></div></div>`;
+  const gf = document.getElementById('gf');
+  document.getElementById('gp').onclick = () => gf.click();
+  gf.onchange = async () => {
+    const f = gf.files[0]; if (!f) return;
+    const er = document.getElementById('ge'); er.textContent = 'Klargjør bildet …';
+    try { gPhoto = await toPhoto(f); er.textContent = '';
+      document.getElementById('gpv').innerHTML = `<img src="${gPhoto}" alt="" style="width:100%;border-radius:12px;margin-top:10px;display:block">`;
+      document.getElementById('gp').querySelector('b').textContent = 'Bytt bilde';
+    } catch(e) { gPhoto = ''; er.textContent = 'Klarte ikke å lese bildet. Prøv et annet.'; }
+  };
+  document.getElementById('gc').onclick = leaveGreet;
+  document.getElementById('gs').onclick = async () => {
+    const text = document.getElementById('gt').value.trim(), name = document.getElementById('gn').value.trim(), er = document.getElementById('ge');
+    if (!text && !gPhoto) { er.textContent = 'Skriv en hilsen eller legg ved et bilde.'; return; }
+    const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const body = JSON.stringify({ action:'greet', id, quizId:C.QUIZ_ID, name, text, photo: gPhoto });
+    const keep = { text, name };
+    app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = true); er.style.color = '#6b7280'; er.textContent = 'Sender hilsenen …';
+    let ok = false;
+    for (let i = 0; i < 3 && !ok; i++) {
+      await formPost(body);
+      try { ok = !!(await quizApi('action=hasGreet&id=' + encodeURIComponent(id), { tries: 4 })).has; } catch(e) {}
+    }
+    if (ok) {
+      app.innerHTML = `<div class="card center"><div class="big">💛</div><h2 style="margin:6px 0">Takk for hilsenen!</h2><p>${esc(TO)} får lese den når han blir stor nok.</p>
+        <div class="nav"><button class="main sec" id="gm">Send en til</button><button class="main" id="gd">Ferdig</button></div></div>`;
+      document.getElementById('gm').onclick = greetForm; document.getElementById('gd').onclick = leaveGreet;
+    } else {
+      app.querySelectorAll('button,textarea,input').forEach(x => x.disabled = false); er.style.color = ''; er.textContent = 'Kunne ikke sende. Sjekk nettet og prøv igjen.';
+    }
+  };
+}
+
 function done(){
   app.innerHTML = `<div class="card center">${okPhoto(st.photo)?`<img class="photo-big" src="${st.photo}" alt="">`:`<div class="big">${esc(st.avatar)}</div>`}
     <h2 style="margin:6px 0">Takk, ${esc(st.name)}!</h2>
-    <p>Svarene dine er sendt inn. Resultatene vises her automatisk når quizmasteren avslutter quizen.</p></div>`;
+    <p>Svarene dine er sendt inn. Resultatene vises her automatisk når quizmasteren avslutter quizen.</p>${TO?`<p style="margin-bottom:0">Mens du venter:</p>`:''}${greetBtn()}</div>`;
+  bindGreet();
 }
 async function checkStatus(){
   try {
@@ -195,20 +265,21 @@ async function checkStatus(){
       if (st.round && st.round !== d.round) { st = { name: st.name, avatar: st.avatar, photo: st.photo, i: 0, answers: {}, round: d.round }; save(); if (!d.ended) { shown = false; start(); } }
       else if (!st.round) { st.round = d.round; save(); }
     }
+    if (greeting) return false;
     if (d.closed && !d.ended) {
       if (d.pres) { if (!presSeq || d.pres.seq > presSeq) { presSeq = d.pres.seq; closedShown = true; showMirror(app, d.pres, Q, st, C); } return false; }
       if (!closedShown || presSeq) { closedShown = true; presSeq = 0;
         app.innerHTML = `<div class="card center"><div class="big">📺</div><h2 style="margin:6px 0">Svarene er stengt</h2>
-          <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med – resultatene kommer!</p></div>`; }
+          <p>${st.done ? 'Takk for at du var med!' : 'Du rakk dessverre ikke å sende inn.'} Følg med – resultatene kommer!</p>${greetBtn()}</div>`; bindGreet(); }
       return false;
     }
     if (!d.closed && closedShown && !d.ended) { closedShown = false; if (st.done) done(); else start(); }
-    if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); return true; }
+    if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); if (TO) { app.insertAdjacentHTML('beforeend', greetBtn()); bindGreet(); } return true; }
   } catch(e) {}
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '19';
+const VERSION = '20';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
@@ -216,7 +287,7 @@ async function checkVersion(){
     if (d.v && d.v !== VERSION && !(st.i > 0 && !st.done)) location.reload();
   } catch(e) {}
 }
-async function tick(){ if (!shown && await checkStatus()) shown = true; if (!closedShown) checkVersion(); }
+async function tick(){ if (!shown && await checkStatus()) shown = true; if (!closedShown && !greeting) checkVersion(); }
 async function loop(){ await tick(); if (!shown) poll = setTimeout(loop, closedShown ? 4000 : 10000); }
 app.innerHTML = '<div class="card center"><p>Laster …</p></div>';
 checkStatus().then(ended => {

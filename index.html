@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=36"></script>
-<script src="podium.js?v=36"></script>
-<script src="mirror.js?v=36"></script>
+<script src="config.js?v=37"></script>
+<script src="podium.js?v=37"></script>
+<script src="mirror.js?v=37"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -132,7 +132,8 @@ function start(){
 // Påskeegg: velg 1–2 tilfeldige spørsmål der figuren titter inn
 const PEEK = window.QUIZ_PEEK; let peekAt = null, peekLines = [], peekDone = new Set();
 Q.forEach(q => { if (q.peek && q.peek.img) { const pre = new Image(); pre.src = q.peek.img; } });
-if (PEEK && PEEK.img) { const pre = new Image(); pre.src = PEEK.img; }
+const PIMGS = (PEEK && PEEK.imgs) || [];
+PIMGS.forEach(u => { const pre = new Image(); pre.src = u; });
 function planPeeks(from){
   const pool = []; for (let i = Math.max(1, from); i <= Q.length - 2; i++) if (!Q[i].peek) pool.push(i);
   peekDone = new Set();
@@ -141,12 +142,12 @@ function planPeeks(from){
 }
 function peek(fixed){
   document.querySelectorAll('.pk').forEach(x => fixed && x.remove());
-  if ((!fixed && (!PEEK || !PEEK.img)) || document.querySelector('.pk')) return;
+  if ((!fixed && !PIMGS.length) || document.querySelector('.pk')) return;
   if (!fixed && !peekLines.length) peekLines = shuffled(PEEK.lines || []);
   const sides = (fixed && fixed.sides) || ['r', 'l', 'b'], side = sides[Math.floor(Math.random() * sides.length)], el = document.createElement('div');
   el.className = 'pk ' + side;
   if (side === 'b') el.style.left = (8 + Math.random() * 40) + '%'; else el.style.top = (38 + Math.random() * 28) + '%';
-  const img = document.createElement('img'); img.src = fixed ? fixed.img : PEEK.img; img.alt = ''; el.appendChild(img);
+  const img = document.createElement('img'); img.src = fixed ? fixed.img : PIMGS[Math.floor(Math.random() * PIMGS.length)]; img.alt = ''; el.appendChild(img);
   const line = fixed ? fixed.line : peekLines.pop(); if (line) { const bb = document.createElement('div'); bb.className = 'bb'; bb.textContent = line; el.appendChild(bb); }
   document.body.appendChild(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
@@ -332,7 +333,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '36';
+const VERSION = '37';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=41"></script>
-<script src="podium.js?v=41"></script>
-<script src="spaadommer.js?v=41"></script>
+<script src="config.js?v=42"></script>
+<script src="podium.js?v=42"></script>
+<script src="spaadommer.js?v=42"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -185,7 +185,7 @@ function render(){
       <div class="qt">${s.i + 1}. ${esc(q.text)}</div>
       <div class="opts">${(q.options || []).map((o, k) => `<div class="opt ${right(o) ? 'right' : ''}">
         <div class="bar" style="width:${rev ? cnt[k] / n * 100 : 0}%"></div><div class="tx"><span>${esc(o)}</span><span class="n">${cnt[k]}</span></div></div>`).join('')}</div>
-      <div><span class="badge">${f.answer != null ? '✓ ' + esc(f.answer) : ''}</span>${rev && f.note ? `<div class="fnote">${esc(f.note)}</div>` : ''}</div>
+      ${rev && f.note ? `<div class="fnote">${esc(f.note)}</div>` : ''}
       </div>${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ''}</div>
       ${track(rev ? s.i + 1 : s.i, rev)}${bar()}`;
     if (rev) requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.horse').forEach(h => h.style.left = `calc(${h.dataset.pct}% * .86)`), 400));

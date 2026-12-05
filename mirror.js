@@ -48,7 +48,7 @@
         body = `<div class="rd">${esc(q.round || '')}</div><div class="mq">${esc(p.i + 1)}. ${esc(q.text)}</div>${q.image ? `<img class="qi" src="${esc(q.image)}" alt="">` : ''}` +
           (q.options || []).map((o, k) => `<div class="mo ${mine === o ? 'mine' : ''} ${p.rev && o === p.ans ? 'right' : ''}"><div class="br" style="width:${p.rev ? (p.cnt[k] || 0) / n * 100 : 0}%"></div>
             <div class="tx"><span>${esc(o)}${mine === o ? ' <span class="me">← ditt svar</span>' : ''}</span><b>${p.rev ? esc(p.cnt[k] || 0) : ''}</b></div></div>`).join('') +
-          (p.rev ? `<div class="vd">${mine == null ? 'Du svarte ikke på dette' : mine === p.ans ? '✅ Du svarte riktig!' : '❌ Riktig svar: ' + esc(p.ans)}</div>${p.note ? `<div style="text-align:center;font-style:italic;font-size:14px;color:#6b7280;margin-top:4px">${esc(p.note)}</div>` : ''}` : '');
+          (p.rev ? `<div class="vd">${mine == null ? 'Du svarte ikke på dette' : mine === p.ans ? '✅ Du svarte riktig!' : '❌ Du svarte feil'}</div>${p.note ? `<div style="text-align:center;font-style:italic;font-size:14px;color:#6b7280;margin-top:4px">${esc(p.note)}</div>` : ''}` : '');
       }
     }
     app.innerHTML = css + `<div class="mr"><div class="live">📺 Direkte fra presentasjonen</div><div class="mc">${body}</div>${track(p)}</div>`;

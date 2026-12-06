@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz – presentasjon</title>
-<script src="config.js?v=42"></script>
-<script src="podium.js?v=42"></script>
-<script src="spaadommer.js?v=42"></script>
+<script src="config.js?v=43"></script>
+<script src="podium.js?v=43"></script>
+<script src="spaadommer.js?v=43"></script>
 <style>
 /* VOICE: festlig, tydelig på storskjerm. IDEA: travbane under quiz-tavla. */
 :root{--bg:#14213d;--ink:#fff;--acc:#fca311;--ok:#22c55e;--card:#1f2f52}
@@ -56,6 +56,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:clamp(
 .tip .tp{color:var(--acc);font-weight:700;font-size:.85em}.tip .tc{font-style:italic;margin-top:.3em;font-size:.9em}
 .fort{margin-top:.8em;background:var(--acc);color:#14213d;border-radius:16px;padding:.6em .9em;font-size:1.25em;font-weight:800;line-height:1.25;text-wrap:balance}
 .fort span{display:block;font-size:.6em;font-weight:700;opacity:.75;margin-bottom:.1em}
+.fwrap{flex:1;overflow:auto;min-height:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.5em}
+.fx{background:var(--card);border-radius:12px;padding:.45em .7em;font-size:.8em}
+.fx .fq{opacity:.85}.fx .fa{font-weight:800;color:#86efac;font-size:1.1em}.fx .fp{opacity:.6;font-size:.85em}
 #podwrap{flex:1;overflow:auto;max-width:720px;margin:0 auto;width:100%}
 @media (prefers-reduced-motion:reduce){.horse{transition:none}.horse.go .h{animation:none}}
 </style>
@@ -137,9 +141,19 @@ function tipsSlide(){
     ${fortune() ? `<div class="fort"><span>Konklusjon</span>${esc(fortune())}</div>` : ''}
     <div style="margin-top:.6em;opacity:.75">Fasiten får vi om noen år. Nå: spørsmålene som gir poeng!</div></div></div>`;
 }
+function fasitOverview(){
+  const n = Math.max(1, R.length);
+  const rows = graded.map((q, i) => { const f = FAS[q.id] || {}, ok = R.filter(r => correct(r, q)).length;
+    return `<div class="fx"><div class="fq">${i + 1}. ${esc(q.text)}</div><div class="fa">✓ ${esc(f.answer ?? '–')}</div><div class="fp">${Math.round(ok / n * 100)} % riktig</div></div>`; }).join('');
+  app.innerHTML = `<div class="fwrap"><div class="qt" style="margin:0 0 .4em">📋 Fasit</div><div class="fgrid">${rows}</div></div>
+    <div class="bot"><button class="s" id="backpod">◀ Tilbake til pallen</button><span class="sp"></span><span id="note">${esc(note)}</span><button class="s" id="fs">⛶</button></div>`;
+  document.getElementById('backpod').onclick = reveal; bind();
+}
 async function reveal(){
   app.innerHTML = `<div id="podwrap"></div>${bar()}`;
   showPodium(document.getElementById('podwrap'), R.map(r => ({ name: r.name, avatar: r.avatar, photo: r.photo, score: r.score, ts: r.ts })));
+  document.getElementById('podwrap').insertAdjacentHTML('beforeend', '<div class="bot" style="justify-content:center;margin:14px 0"><button id="showfas">📋 Vis fasit</button></div>');
+  document.getElementById('showfas').onclick = fasitOverview;
   bind();
   const nt = () => document.getElementById('note');
   if (sentAll) { note = '✅ Pallen vises for alle'; if (nt()) nt().textContent = note; return; }

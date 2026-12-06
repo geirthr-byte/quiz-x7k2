@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=42"></script>
-<script src="podium.js?v=42"></script>
-<script src="mirror.js?v=42"></script>
+<script src="config.js?v=43"></script>
+<script src="podium.js?v=43"></script>
+<script src="mirror.js?v=43"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -305,6 +305,35 @@ function greetForm(){
   };
 }
 
+// Etter avslutning: pall + (hvis serveren sender fasit) knapp for fasit og egne svar
+function showResults(d){
+  showPodium(app, d.results || []);
+  if (d.fasit && st.answers && Object.keys(st.answers).length) {
+    app.insertAdjacentHTML('beforeend', '<button class="main" id="myfas" style="margin-top:18px">📋 Se fasit og dine svar</button>');
+    document.getElementById('myfas').onclick = () => showMyFasit(d);
+  }
+  if (TO) { app.insertAdjacentHTML('beforeend', greetBtn()); bindGreet(); }
+}
+function showMyFasit(d){
+  document.getElementById('cf')?.remove();
+  const F = d.fasit || {}; let pts = 0, max = 0;
+  const rows = Q.map((q, i) => {
+    const f = F[q.id] || {}, mine = st.answers[q.id];
+    if (q.tip) return `<div class="fz"><div class="fzq">${i + 1}. ${esc(q.text)}</div><div class="fzm">Du tippet: <b>${mine != null ? esc(mine) : '–'}</b> <span class="mut2">(ingen fasit ennå)</span></div></div>`;
+    max++; const ok = mine != null && f.answer != null && String(mine).trim().toLowerCase() === String(f.answer).trim().toLowerCase(); if (ok) pts++;
+    return `<div class="fz ${ok ? 'ok' : 'no'}"><div class="fzq">${i + 1}. ${esc(q.text)}</div>
+      <div class="fzm">${ok ? '✅' : '❌'} Ditt svar: <b>${mine != null ? esc(mine) : '–'}</b></div>
+      ${ok ? '' : `<div class="fzr">Riktig: <b>${esc(f.answer ?? '–')}</b></div>`}${f.note ? `<div class="fzn">${esc(f.note)}</div>` : ''}</div>`;
+  }).join('');
+  app.innerHTML = `<style>.fz{background:#fff;color:#14213d;border-radius:14px;padding:10px 12px;margin:8px 0;border-left:6px solid #9ca3af}
+    .fz.ok{border-color:#16a34a}.fz.no{border-color:#dc2626}.fzq{font-weight:700;font-size:15px;margin-bottom:4px}.fzm,.fzr{font-size:15px}.fzr{color:#166534}
+    .fzn{font-size:13px;font-style:italic;color:#6b7280;margin-top:3px}.mut2{color:#6b7280;font-size:13px}</style>
+    <div style="color:#fff;text-align:center"><h2 style="margin:0">📋 Fasit</h2><p style="margin:4px 0 10px">${esc(st.name)}: ${pts} av ${max} riktige</p></div>
+    <button class="main sec" id="bp1">◀ Tilbake til pallen</button>${rows}<button class="main sec" id="bp2" style="margin-top:12px">◀ Tilbake til pallen</button>`;
+  const back = () => showResults(d);
+  document.getElementById('bp1').onclick = back; document.getElementById('bp2').onclick = back;
+  window.scrollTo(0, 0);
+}
 function done(){
   app.innerHTML = `<div class="card center">${okPhoto(st.photo)?`<img class="photo-big" src="${st.photo}" alt="">`:`<div class="big">${esc(st.avatar)}</div>`}
     <h2 style="margin:6px 0">Takk, ${esc(st.name)}!</h2>
@@ -328,12 +357,12 @@ async function checkStatus(){
       return false;
     }
     if (!d.closed && closedShown && !d.ended) { closedShown = false; if (st.done) done(); else start(); }
-    if (d.ended) { clearInterval(poll); shown = true; showPodium(app, d.results || []); if (TO) { app.insertAdjacentHTML('beforeend', greetBtn()); bindGreet(); } return true; }
+    if (d.ended) { clearInterval(poll); shown = true; showResults(d); return true; }
   } catch(e) {}
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '42';
+const VERSION = '43';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });

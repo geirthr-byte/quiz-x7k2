@@ -1,5 +1,5 @@
 // Pall-visning med konfetti, hoppende vinnere og klappende publikum
-window.showPodium = function (app, results) {
+window.showPodium = function (app, results, meId) {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const COLORS = ['#e63946','#2a9d8f','#e9c46a','#457b9d','#f4a261','#8e44ad','#06d6a0','#ef476f','#118ab2','#ff7f50'];
   const okP = x => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
@@ -19,6 +19,7 @@ window.showPodium = function (app, results) {
   // Delt plassering: lik poengsum deler pallplass, og ingen plasser utgår (1, 1, 2, 3 …)
   const scores = [...new Set(r.map(p => p.score))];
   const rank = p => scores.indexOf(p.score) + 1;
+  const me = meId ? r.find(x => x.id && x.id === meId) : null;
   const groups = [0, 1, 2].map(i => r.filter(p => rank(p) === i + 1));
   const place = (i, h, medal) => groups[i].length ? `<div class="col"><div class="grp">${groups[i].slice(0, 6).map((p, k) => fig(p, 'jump' + (groups[i].length > 1 ? ' sm' : ''), i * 0.15 + k * 0.1)).join('')}</div>
     ${groups[i].length > 6 ? `<div class="more">+${groups[i].length - 6} til</div>` : ''}
@@ -58,15 +59,17 @@ window.showPodium = function (app, results) {
     .clap{animation:bob .7s ease-in-out infinite}
     @keyframes bob{50%{transform:translateY(-4px)}}
     .list{margin-top:18px;background:#fff;color:#14213d;border-radius:16px;padding:8px 14px;text-align:left}
+    .mine{display:inline-block;margin-top:10px;background:#fca311;color:#14213d;font-weight:800;padding:8px 16px;border-radius:99px;font-size:17px}
+    .list div.me{background:#fff7e6;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px;font-weight:700}
     .list div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee}.list div:last-child{border:0}
     .list b{width:28px}.list span:last-child{margin-left:auto;font-weight:700}
     #cf{position:fixed;inset:0;pointer-events:none;z-index:9}
     @media (prefers-reduced-motion:reduce){.jump,.clap,.jump .arm,.clap .arm{animation:none}}
   </style>
-  <div class="pod"><h2>🏆 Resultater</h2><div>${r.length} deltagere</div>
+  <div class="pod"><h2>🏆 Resultater</h2><div>${r.length} deltagere</div>${me ? `<div class="mine">Du ble nr. ${rank(me)} av ${r.length}${r.filter(x => x.score === me.score).length > 1 ? ' (delt)' : ''} – ${esc(me.score)} poeng${rank(me) <= 3 ? ' 🎉' : ''}</div>` : ''}
     <div class="stage">${place(1, 105, '🥈')}${place(0, 140, '🥇')}${place(2, 82, '🥉')}</div>
     ${crowd.length ? `<div class="crowd">${crowd.map((p, i) => fig(p, 'clap', (i % 5) * 0.07)).join('')}</div>` : ''}
-    <div class="list">${r.map((p, i) => `<div><b>${rank(p)}.</b><span>${okP(p.photo)?`<img src="${p.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">`:esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
+    <div class="list">${r.map((p, i) => `<div class="${p === me ? 'me' : ''}"><b>${rank(p)}.</b><span>${okP(p.photo)?`<img src="${p.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle" alt="">`:esc(p.avatar)} ${esc(p.name)}</span><span>${esc(p.score)} p</span></div>`).join('')}</div>
   </div>`;
   // Konfetti
   const cv = document.createElement('canvas'); cv.id = 'cf'; document.body.appendChild(cv);

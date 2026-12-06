@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="robots" content="noindex,nofollow">
 <title>Quiz</title>
-<script src="config.js?v=43"></script>
-<script src="podium.js?v=43"></script>
-<script src="mirror.js?v=43"></script>
+<script src="config.js?v=44"></script>
+<script src="podium.js?v=44"></script>
+<script src="mirror.js?v=44"></script>
 <style>
 :root{--bg:#14213d;--card:#fff;--ink:#14213d;--acc:#fca311;--mut:#6b7280;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -307,12 +307,17 @@ function greetForm(){
 
 // Etter avslutning: pall + (hvis serveren sender fasit) knapp for fasit og egne svar
 function showResults(d){
-  showPodium(app, d.results || []);
+  showPodium(app, d.results || [], st.sid);
   if (d.fasit && st.answers && Object.keys(st.answers).length) {
     app.insertAdjacentHTML('beforeend', '<button class="main" id="myfas" style="margin-top:18px">📋 Se fasit og dine svar</button>');
     document.getElementById('myfas').onclick = () => showMyFasit(d);
   }
   if (TO) { app.insertAdjacentHTML('beforeend', greetBtn()); bindGreet(); }
+}
+function place(d){
+  const R = d.results || [], me = st.sid && R.find(x => x.id === st.sid); if (!me) return '';
+  const sc = [...new Set(R.map(x => x.score))].sort((a, b) => b - a);
+  return ` · nr. ${sc.indexOf(me.score) + 1} av ${R.length}`;
 }
 function showMyFasit(d){
   document.getElementById('cf')?.remove();
@@ -328,7 +333,7 @@ function showMyFasit(d){
   app.innerHTML = `<style>.fz{background:#fff;color:#14213d;border-radius:14px;padding:10px 12px;margin:8px 0;border-left:6px solid #9ca3af}
     .fz.ok{border-color:#16a34a}.fz.no{border-color:#dc2626}.fzq{font-weight:700;font-size:15px;margin-bottom:4px}.fzm,.fzr{font-size:15px}.fzr{color:#166534}
     .fzn{font-size:13px;font-style:italic;color:#6b7280;margin-top:3px}.mut2{color:#6b7280;font-size:13px}</style>
-    <div style="color:#fff;text-align:center"><h2 style="margin:0">📋 Fasit</h2><p style="margin:4px 0 10px">${esc(st.name)}: ${pts} av ${max} riktige</p></div>
+    <div style="color:#fff;text-align:center"><h2 style="margin:0">📋 Fasit</h2><p style="margin:4px 0 10px">${esc(st.name)}: ${pts} av ${max} riktige${place(d)}</p></div>
     <button class="main sec" id="bp1">◀ Tilbake til pallen</button>${rows}<button class="main sec" id="bp2" style="margin-top:12px">◀ Tilbake til pallen</button>`;
   const back = () => showResults(d);
   document.getElementById('bp1').onclick = back; document.getElementById('bp2').onclick = back;
@@ -362,7 +367,7 @@ async function checkStatus(){
   return false;
 }
 let poll, shown = false, closedShown = false, presSeq = 0;
-const VERSION = '43';
+const VERSION = '44';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' });
